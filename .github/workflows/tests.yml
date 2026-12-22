@@ -1,0 +1,36 @@
+name: Replay checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python scripts/fixtures.py && python build.py && git diff --exit-code
+      - run: python -m unittest discover -s tests -v
+      - run: python -m agentshield --check --output report.json
+      - run: python -m pip install . && cd "$RUNNER_TEMP" && agentshield-evals --check
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install playwright
+      - run: PYTHONPATH=. python scripts/browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-preview
+          path: dashboard.png

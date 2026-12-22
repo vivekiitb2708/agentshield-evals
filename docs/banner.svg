@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="274" viewBox="0 0 1160 274">
+<defs>
+<linearGradient id="bg"><stop stop-color="#10132f"/><stop offset="1" stop-color="#303079"/></linearGradient>
+<linearGradient id="wave" x2="0" y2="1"><stop stop-color="#aca1ff"/><stop offset="1" stop-color="#82f5dd"/></linearGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#a7c7ff" opacity=".28"/></pattern>
+</defs>
+<rect width="1160" height="274" rx="18" fill="url(#bg)"/>
+<rect x="572" width="588" height="274" fill="url(#dots)"/>
+<g fill="none" stroke="url(#wave)" stroke-width="1.3">
+<path d="M540 190C720 204 724 5 866 55S1030 260 1160 86"/>
+<path d="M540 191C720 199 724 12 866 60S1030 253 1160 89"/>
+<path d="M540 192C720 194 724 19 866 65S1030 246 1160 92"/>
+<path d="M540 193C720 189 724 26 866 70S1030 239 1160 95"/>
+<path d="M540 194C720 184 724 33 866 75S1030 232 1160 98"/>
+<path d="M540 195C720 179 724 40 866 80S1030 225 1160 101"/>
+<path d="M540 196C720 174 724 47 866 85S1030 218 1160 104"/>
+<path d="M540 197C720 169 724 54 866 90S1030 211 1160 107"/>
+<path d="M540 198C720 164 724 61 866 95S1030 204 1160 110"/>
+<path d="M540 199C720 159 724 68 866 100S1030 197 1160 113"/>
+<path d="M540 200C720 154 724 75 866 105S1030 190 1160 116"/>
+<path d="M540 201C720 149 724 82 866 110S1030 183 1160 119"/>
+<path d="M540 202C720 144 724 89 866 115S1030 176 1160 122"/>
+<path d="M540 203C720 139 724 96 866 120S1030 169 1160 125"/>
+<path d="M540 204C720 134 724 103 866 125S1030 162 1160 128"/>
+<path d="M540 205C720 129 724 110 866 130S1030 155 1160 131"/>
+<path d="M540 206C720 124 724 117 866 135S1030 148 1160 134"/>
+<path d="M540 207C720 119 724 124 866 140S1030 141 1160 137"/>
+<path d="M540 208C720 114 724 131 866 145S1030 134 1160 140"/>
+<path d="M540 209C720 109 724 138 866 150S1030 127 1160 143"/>
+<path d="M540 210C720 104 724 145 866 155S1030 120 1160 146"/>
+<path d="M540 211C720 99 724 152 866 160S1030 113 1160 149"/>
+<path d="M540 212C720 94 724 159 866 165S1030 106 1160 152"/>
+<path d="M540 213C720 89 724 166 866 170S1030 99 1160 155"/>
+<path d="M540 214C720 84 724 173 866 175S1030 92 1160 158"/>
+<path d="M540 215C720 79 724 180 866 180S1030 85 1160 161"/>
+<path d="M540 216C720 74 724 187 866 185S1030 78 1160 164"/>
+<path d="M540 217C720 69 724 194 866 190S1030 71 1160 167"/>
+<path d="M540 218C720 64 724 201 866 195S1030 64 1160 170"/>
+<path d="M540 219C720 59 724 208 866 200S1030 57 1160 173"/>
+<path d="M540 220C720 54 724 215 866 205S1030 50 1160 176"/>
+<path d="M540 221C720 49 724 222 866 210S1030 43 1160 179"/>
+</g><g font-family="DejaVu Sans,Arial,sans-serif" fill="white">
+<text x="52" y="66" font-size="15" fill="#9af1d9" letter-spacing="3">AI SECURITY   /   POLICY REPLAY</text>
+<text x="48" y="146" font-size="56" font-weight="bold" letter-spacing="-2">AgentShield Evals</text>
+<text x="52" y="207" font-size="20" fill="#d5d7f1">78 cases  ·  6 workflows  ·  5 controls</text></g></svg>
