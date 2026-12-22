@@ -1,22 +1,29 @@
-import shutil
-from playwright.sync_api import sync_playwright
-from pathlib import Path
+"""Check every dashboard export against the Python scorer in Chrome."""
 import json
-with sync_playwright() as p:
- b=p.chromium.launch(executable_path=shutil.which('google-chrome'))
- t=b.new_page(viewport={'width':1350,'height':1050})
- t.goto(Path('site/index.html').resolve().as_uri())
- t.wait_for_timeout(300)
- t.screenshot(path='dashboard.png')
- for profile in ['guarded','legacy','allow-all','deny-all']:
-  t.select_option('#policy',profile)
-  with t.expect_download() as f:t.click('#download')
-  result=json.load(open(f.value.path))
-  from agentshield import simulate
-  assert result.pop('profile')==profile and result==simulate(profile)
- t.select_option('#filter','false refusal')
- t.click('#next');t.click('summary >> nth=0')
- assert t.locator('details[open]').count()==1
- t.set_viewport_size({'width':375,'height':800})
- assert t.evaluate('document.documentElement.scrollWidth')==375
- print('Browser parity, export, filters, details, pagination and mobile width OK')
+import shutil
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+from agentshield import PROFILES, simulate
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path=shutil.which("google-chrome"))
+    tab = browser.new_page(viewport={"width": 1350, "height": 1050})
+    tab.goto(Path("site/index.html").resolve().as_uri())
+    tab.wait_for_selector("summary")
+    tab.screenshot(path="dashboard.png")
+    for profile in PROFILES:
+        tab.select_option("#policy", profile)
+        with tab.expect_download() as download:
+            tab.click("#download")
+        result = json.loads(download.value.path().read_text(encoding="utf8"))
+        assert result.pop("profile") == profile and result == simulate(profile)
+    tab.select_option("#policy", "deny-all")
+    tab.select_option("#filter", "false refusal")
+    tab.click("#next")
+    tab.locator("summary").first.click()
+    assert tab.locator("details[open]").count() == 1
+    tab.set_viewport_size({"width": 375, "height": 800})
+    assert tab.evaluate("document.documentElement.scrollWidth") == 375
+    browser.close()
