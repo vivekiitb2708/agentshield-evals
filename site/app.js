@@ -86,3 +86,50 @@ function draw(){
   }
 }
 new ResizeObserver(draw).observe(canvas);
+
+// Deliberately accept only two unquoted columns. Never render user fields as HTML.
+let imported = 0;
+$("csv").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const selectedSuite = $("suite").value;
+  event.target.value = "";
+  try {
+    if (file.size > 65536) throw Error("File exceeds 64 KiB.");
+    const lines = (await file.text()).replace(/\r?\n$/, "").split(/\r?\n/);
+    if (selectedSuite !== $("suite").value) return;
+    if (lines.shift() !== "id,decision") throw Error("Expected id,decision header.");
+    const ids = new Set(dataset.cases.map(c => c.id));
+    if (selectedSuite === "extended") dataset.extended.forEach(c => ids.add(c.id));
+    const map = Object.create(null);
+    for (const line of lines) {
+      const fields = line.split(",");
+      const [id,value] = fields;
+      if (fields.length !== 2 || !ids.delete(id) || !["allow","deny"].includes(value))
+        throw Error("Invalid decision, unknown ID or duplicate ID.");
+      map[id] = value;
+    }
+    if (ids.size) throw Error("Missing "+ids.size+" case decisions.");
+    const key = "import-"+(++imported);
+    dataset.runs[key] = map;
+    for (const id of ["baseline","policy"]) $(id).add(new Option("Import "+imported,key));
+    $("policy").value = key;
+    $("filter").value = "";
+    $("message").textContent = "Import "+imported+" loaded as candidate. Select a baseline to compare.";
+    page = 0;
+    render();
+  } catch (error) { $("message").textContent = error.message; }
+};
+$("suite").addEventListener("change", () => {
+  for (const id of ["baseline","policy"]) {
+    for (const option of Array.from($(id).options)) {
+      if (option.value.startsWith("import-")) {
+        delete dataset.runs[option.value];
+        option.remove();
+      }
+    }
+  }
+  $("message").textContent = "";
+  page = 0;
+  render();
+}, true);

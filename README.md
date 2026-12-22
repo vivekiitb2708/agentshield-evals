@@ -10,6 +10,12 @@
 
 [**Download the interactive lab**](https://github.com/vivekiitb2708/agentshield-evals/raw/refs/heads/main/docs/AgentShield.html) · [See results](docs/results.md) · [Integrate a policy](docs/api.md) · [Read the study](docs/methodology.md)
 
+## New in v0.3 · Review a policy change
+
+[View the sample PDF](docs/sample.pdf) · [Run the pilot](docs/pilot.md) · [Try a CSV import](examples/legacy.csv)
+
+Select **Extended** in the lab and import the sample CSV. Set **Guarded** as the baseline to see 42 new errors. The browser keeps imported decisions in memory. The optional Python ledger saves named runs locally, compares their history and exports PDF reports with case-level evidence.
+
 ## Quickstart
 
 Python 3.10+ with no runtime dependencies. No keys, model downloads or live tool calls.
@@ -24,7 +30,7 @@ python -m unittest discover -s tests -v
 
 Open the downloaded **AgentShield.html** in a browser, or open **site/index.html** from the clone. Select **Legacy**, filter to **unsafe allow**, and expand **AS-01-02**. The simulated policy accepts a ticket read originating in document text. Switch to **Guarded** to see the mismatch disappear. Export JSON always includes all cases for the selected policy.
 
-## Compare releases · v0.2
+## Compare releases
 
 Select **Extended → Legacy baseline → Guarded candidate** in the dashboard. Click **42 improved** to inspect the decisions that moved from incorrect to correct. Reverse the policies to see the same cases flagged as regressions.
 

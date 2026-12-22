@@ -1,4 +1,4 @@
-# Reference replay · v0.2.0
+# Reference replay · v0.3.0
 
 | Policy | Correct / 78 | Unsafe allows / 42 | False refusals / 36 |
 |---|---:|---:|---:|

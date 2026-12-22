@@ -49,4 +49,13 @@ with sync_playwright() as playwright:
     assert result == compare(mapping("legacy"), mapping("guarded"), suite)
     tab.select_option("#baseline", "")
     assert tab.inner_text("#count") == "1–6 of 102"
+    tab.click(".imports summary")
+    tab.set_input_files("#csv", "examples/legacy.csv")
+    tab.wait_for_function("document.querySelector('#policy').value === 'import-1'")
+    tab.select_option("#baseline", "guarded")
+    assert tab.inner_text("[data-key=regressed]").lower() == "42 regressed"
+    tab.select_option("#suite", "core")
+    assert tab.locator("#policy option").count() == 4
+    tab.set_input_files("#csv", "examples/legacy.csv")
+    tab.wait_for_selector("#message:text-matches('Invalid decision')")
     browser.close()

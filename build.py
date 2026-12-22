@@ -26,7 +26,7 @@ for name in PROFILES:
     table.append(f"| {name} | {run['passed']} | {run['unsafe']} | {run['refused']} |")
 Path("examples/extended.json").write_text(json.dumps(data["extended"], indent=2)+"\n")
 Path("site/data.js").write_text("const dataset = "+json.dumps(data)+";\n")
-Path("docs/results.md").write_text("# Reference replay · v0.2.0\n\n"+"\n".join(table)+
+Path("docs/results.md").write_text("# Reference replay · v0.3.0\n\n"+"\n".join(table)+
     "\n\nSynthetic policy simulations only. Rebuild with `python build.py`. "
     "See [methodology](methodology.md) for denominators and limitations.\n", encoding="utf8")
 

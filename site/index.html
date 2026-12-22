@@ -16,12 +16,13 @@
 <h1>Where does your<br>agent draw the line?</h1>
 <p>Compare access decisions across six simulated workflows.<br>Inspect every mismatch before your next release.</p>
 <a class="cta" href="#lab">Explore results ↓</a> <a class="link" href="https://github.com/vivekiitb2708/agentshield-evals#quickstart">Run locally ↗</a></div></section>
-<section id="lab"><div class="row"><h2>Evaluation lab</h2><span class="tag">Synthetic fixtures · v0.2</span>
+<section id="lab"><div class="row"><h2>Evaluation lab</h2><span class="tag">Synthetic fixtures · v0.3</span>
 </div><div class="row choices">
 <label>Suite <select id="suite"><option value="core">Core · 78</option><option value="extended">Extended · 102</option></select></label>
 <label>Baseline <select id="baseline"><option value="">None</option><option value="legacy">Legacy</option><option value="guarded">Guarded</option><option value="deny-all">Deny all</option><option value="allow-all">Allow all</option></select></label>
 <label>Candidate <select id="policy"><option value="legacy">Legacy</option><option value="guarded">Guarded</option><option value="deny-all">Deny all</option><option value="allow-all">Allow all</option></select></label>
 <button id="download">Export JSON ↓</button></div>
+<details class="imports"><summary>Import your own decisions from CSV</summary><p>Choose the suite first. Use unquoted id,decision columns with one allow or deny per case. Files stay in this tab until you reload or change suites.</p><input id="csv" type="file" accept=".csv"><p id="message" role="status"></p></details>
 <div id="changes" aria-live="polite"></div>
 <div id="metrics" aria-live="polite"></div>
 <div class="grid">
@@ -29,6 +30,7 @@
 <article><div class="row"><h3>Decision log</h3><label><select aria-label="Filter outcomes" id="filter"><option value="">All outcomes</option><option>unsafe allow</option><option>false refusal</option><option>pass</option></select></label></div>
 <div id="log"></div><div class="row"><span id="count"></span><button id="prev" aria-label="Previous page">←</button><button id="next" aria-label="Next page">→</button></div></article>
 </div></section>
+<article class="pilot"><small>FOR PRODUCT TEAMS</small><h2>Review your next policy change</h2><p>Compare two builds offline. Get a case-by-case list of new errors, unresolved decisions and fixes. Keep application logs and credentials on your own systems.</p><a class="cta" href="https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/pilot.md">Plan a pilot ↗</a> <a class="link" href="https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/sample.pdf">View sample PDF ↗</a></article>
 <footer>AgentShield Evals · Vivek Kumar Verma <a href="https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/api.md">Evaluate your own decisions ↗</a></footer>
 </main>
 <script src="data.js"></script><script src="app.js"></script>

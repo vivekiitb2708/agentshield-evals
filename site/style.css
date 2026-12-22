@@ -39,3 +39,10 @@ em.bad{background:#fff0ec}pre{white-space:pre-wrap;background:#f5f6fa;padding:12
 #changes button[aria-pressed=true]{background:#23234a;color:white}
 #changes button[data-key=regressed]{border-color:#d8978c}
 @media(max-width:650px){.choices label{display:flex;width:100%;align-items:center;justify-content:space-between}.choices select{min-width:62%}.choices button{width:100%}}
+.imports{margin-top:20px;border:1px solid #d7dbea;padding:0 14px;background:white;border-radius:12px}
+.imports summary{color:#5044dc;font-weight:600}
+.imports input{max-width:100%}
+.pilot{background:#15193e;color:white;padding:36px}
+.pilot h2{margin-top:10px}
+.pilot p{max-width:660px;color:#d3d6ee}
+.pilot a{margin-top:8px}
