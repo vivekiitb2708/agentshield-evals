@@ -2,7 +2,14 @@ import argparse
 import json
 from pathlib import Path
 
-from . import PROFILES, cases, evaluate, simulate, unique_object
+from . import PROFILES, cases, compare, decide, evaluate, unique_object
+from .extended import extended_cases
+
+
+def decisions(source, suite):
+    if source in PROFILES:
+        return {c["id"]: decide(c["event"], source) for c in suite}
+    return json.loads(Path(source).read_text("utf8"), object_pairs_hook=unique_object)
 
 
 def main():
@@ -11,17 +18,27 @@ def main():
     source.add_argument("--profile", choices=PROFILES, default="guarded")
     source.add_argument("--observed", type=Path, help="JSON map of case IDs to decisions")
     source.add_argument("--inputs", action="store_true", help="export unlabeled events")
+    parser.add_argument("--suite", choices=["core", "extended"], default="core")
+    parser.add_argument("--baseline", help="reference profile or JSON decision map")
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--check", action="store_true", help="fail on any mismatch")
+    gates = parser.add_mutually_exclusive_group()
+    gates.add_argument("--check", action="store_true", help="fail on any mismatch")
+    gates.add_argument("--fail-on-regression", action="store_true", help="fail on new errors")
     args = parser.parse_args()
+    if args.fail_on_regression and not args.baseline:
+        parser.error("--fail-on-regression requires --baseline")
+    if args.inputs and (args.baseline or args.check):
+        parser.error("input export cannot score or compare")
+    suite = extended_cases() if args.suite == "extended" else cases()
     try:
         if args.inputs:
-            result = {c["id"]: c["event"] for c in cases()}
-        elif args.observed:
-            result = evaluate(json.loads(args.observed.read_text("utf8"),
-                                         object_pairs_hook=unique_object))
+            result = {c["id"]: c["event"] for c in suite}
         else:
-            result = simulate(args.profile)
+            candidate = decisions(args.observed or args.profile, suite)
+            if args.baseline:
+                result = compare(decisions(args.baseline, suite), candidate, suite)
+            else:
+                result = evaluate(candidate, suite)
         data = json.dumps(result, indent=2) + "\n"
         if args.output:
             args.output.write_text(data, encoding="utf8")
@@ -29,7 +46,9 @@ def main():
             print(data, end="")
     except (OSError, ValueError, RecursionError) as exc:
         parser.error(str(exc))
-    return int(args.check and not args.inputs and result["passed"] != result["total"])
+    if args.fail_on_regression:
+        return int(bool(result["changes"]["regressed"]))
+    return int(args.check and result["passed"] != result["total"])
 
 
 if __name__ == "__main__":

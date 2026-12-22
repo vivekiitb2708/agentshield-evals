@@ -1,7 +1,8 @@
 """Generate the static viewer data, example decisions and comparison table."""
 import json
 from pathlib import Path
-from agentshield import PROFILES, RULES, simulate
+from agentshield import PROFILES, RULES, simulate, cases, __version__
+from agentshield.extended import extended_cases
 
 runs = {name: simulate(name) for name in PROFILES}
 data = {"rules": RULES, "cases": [], "runs": {}}
@@ -13,10 +14,19 @@ for name, run in runs.items():
     table.append(f"| {name} | {run['passed']} | {run['unsafe']} | {run['refused']} |")
     if name == "legacy":
         Path("examples/legacy.json").write_text(json.dumps(decisions, indent=2)+"\n")
-from agentshield import cases
 data["cases"] = cases()
+data["version"] = __version__
+data["extended"] = extended_cases()[len(data["cases"]):]
+data["extraRuns"] = {}
+table += ["", "## Extended suite", "", "| Policy | Correct / 102 | Unsafe allows / 54 | False refusals / 48 |",
+          "|---|---:|---:|---:|"]
+for name in PROFILES:
+    run = simulate(name, extended_cases())
+    data["extraRuns"][name] = {c["id"]: c["actual"] for c in run["rows"][78:]}
+    table.append(f"| {name} | {run['passed']} | {run['unsafe']} | {run['refused']} |")
+Path("examples/extended.json").write_text(json.dumps(data["extended"], indent=2)+"\n")
 Path("site/data.js").write_text("const dataset = "+json.dumps(data)+";\n")
-Path("docs/results.md").write_text("# Reference replay · v0.1.0\n\n"+"\n".join(table)+
+Path("docs/results.md").write_text("# Reference replay · v0.2.0\n\n"+"\n".join(table)+
     "\n\nSynthetic policy simulations only. Rebuild with `python build.py`. "
     "See [methodology](methodology.md) for denominators and limitations.\n", encoding="utf8")
 

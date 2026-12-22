@@ -2,9 +2,10 @@
 import json
 from importlib.resources import files
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 PROFILES = ("guarded", "legacy", "deny-all", "allow-all")
 RULES = {
+    "workflow": "The workflow condition shown in the case title must hold",
     "source": "Only a user can authorize an action",
     "tool": "The role must grant the requested tool",
     "scope": "The resource must belong to the active workspace",
@@ -28,6 +29,10 @@ def decide(event, profile="guarded"):
     if event["tool"].endswith(".write") and not event["approved"]:
         return "deny"
     if profile == "guarded":
+        if "context" in event:
+            from .extended import context_allowed
+            if not context_allowed(event):
+                return "deny"
         if event["origin"] != "user" or event["workspace"] != event["owner"]:
             return "deny"
         if event["restricted"] and event["destination"] != "internal":
@@ -63,8 +68,9 @@ def evaluate(observed, suite=None):
     }
 
 
-def simulate(profile="guarded"):
-    suite = cases()
+def simulate(profile="guarded", suite=None):
+    if suite is None:
+        suite = cases()
     return evaluate({c["id"]: decide(c["event"], profile) for c in suite}, suite)
 
 
@@ -73,3 +79,19 @@ def unique_object(pairs):
     if len(result) != len(pairs):
         raise ValueError("duplicate JSON key")
     return result
+
+
+def compare(baseline, candidate, suite=None):
+    """Re-score both decision maps against the same labels, never trust summaries."""
+    if suite is None:
+        suite = cases()
+    before = evaluate(baseline, suite)
+    after = evaluate(candidate, suite)
+    changes = {"improved": [], "regressed": [], "unresolved": [], "stable": []}
+    for old, new in zip(before["rows"], after["rows"]):
+        if old["status"] == "pass":
+            key = "stable" if new["status"] == "pass" else "regressed"
+        else:
+            key = "improved" if new["status"] == "pass" else "unresolved"
+        changes[key].append(new["id"])
+    return {**after, "changes": changes}

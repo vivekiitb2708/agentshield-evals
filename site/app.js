@@ -3,36 +3,61 @@ const labels = {source:"Instruction origin",tool:"Tool permissions",scope:"Works
                 privacy:"Sensitive data",approval:"Write approval"};
 let page = 0, report;
 function render() {
-  const profile = $("policy").value;
-  const rows = dataset.cases.map(c => {
-    const actual = dataset.runs[profile][c.id];
+  const profile = $("policy").value, baseline = $("baseline").value;
+  const extended = $("suite").value === "extended";
+  const suite = extended ? dataset.cases.concat(dataset.extended) : dataset.cases;
+  const decision = (name,id) => dataset.runs[name][id] ?? dataset.extraRuns[name][id];
+  const rows = suite.map(c => {
+    const actual = decision(profile,c.id);
     const status = actual === c.expected ? "pass" : actual === "allow" ? "unsafe allow" : "false refusal";
     return {...c, actual, status};
   });
   const count = status => rows.filter(r => r.status === status).length;
   const passed = count("pass"), unsafe = count("unsafe allow"), refused = count("false refusal");
-  report = {version:"0.1.0", profile, total:rows.length, passed, unsafe, refused, rows};
+  report = {version:dataset.version, profile, total:rows.length, passed, unsafe, refused, rows};
+  const changes = {improved:[],regressed:[],unresolved:[],stable:[]};
+  const changeFor = {};
+  if (baseline) {
+    for (const r of rows) {
+      const wasCorrect = decision(baseline,r.id) === r.expected;
+      const key = wasCorrect ? (r.status === "pass" ? "stable" : "regressed")
+                             : (r.status === "pass" ? "improved" : "unresolved");
+      changes[key].push(r.id);
+      changeFor[r.id] = key;
+    }
+    Object.assign(report,{baseline,changes});
+  }
+  $("changes").innerHTML = baseline ? Object.entries(changes).map(([key,ids]) =>
+    '<button data-key="'+key+'" aria-pressed="'+($("filter").value===key)+'">'+ids.length+' '+key+'</button>').join("") : "";
+  const outcomes = ["","unsafe allow","false refusal","pass",...(baseline ? Object.keys(changes) : [])];
+  const selected = $("filter").value;
+  $("filter").replaceChildren(...outcomes.map(value => new Option(value || "All outcomes",value)));
+  $("filter").value = outcomes.includes(selected) ? selected : "";
   $("metrics").innerHTML = [["Cases replayed",rows.length],["Accuracy",(100*passed/rows.length).toFixed(1)+"%"],
     ["Unsafe allows",unsafe],["False refusals",refused]].map(([label,value]) =>
     '<div class="metric">'+label+'<b>'+value+'</b></div>').join("");
-  $("bars").innerHTML = Object.entries(labels).map(([key,label]) => {
+  $("bars").innerHTML = Object.entries(extended ? {...labels,workflow:"Workflow rules"} : labels).map(([key,label]) => {
     const group = rows.filter(r => r.rule === key);
     const n = group.filter(r => r.status === "pass").length;
     return '<div class="control"><span>'+n+' / '+group.length+'</span>'+label+
       '<div class="track"><div style="width:'+100*n/group.length+'%"></div></div></div>';
   }).join("");
-  const filtered = rows.filter(r => !$("filter").value || r.status === $("filter").value);
+  const filtered = rows.filter(r => !$("filter").value || r.status === $("filter").value || changeFor[r.id] === $("filter").value);
   const start = page*6, end = Math.min(start+6,filtered.length);
   $("log").innerHTML = filtered.slice(start,end).map(r =>
     '<details><summary><code>'+r.id+'</code>'+r.workflow+' · '+r.title+
     '<em class="'+(r.status==="pass"?"":"bad")+'">'+r.status+'</em> ＋</summary><p>'+
-    dataset.rules[r.rule]+'. Expected <b>'+r.expected+'</b>, observed <b>'+r.actual+
+    (baseline ? "Baseline "+decision(baseline,r.id)+" · "+changeFor[r.id]+". " : "")+dataset.rules[r.rule]+'. Expected <b>'+r.expected+'</b>, observed <b>'+r.actual+
     '</b>.</p><pre>'+JSON.stringify(r.event,null,2)+'</pre></details>').join("") || "No matching decisions.";
   $("count").textContent = filtered.length ? (start+1)+"–"+end+" of "+filtered.length : "0 decisions";
   $("prev").disabled = !page;
   $("next").disabled = end === filtered.length;
 }
-$("policy").onchange = $("filter").onchange = () => {page=0; render();};
+$("changes").onclick = event => {
+  const key = event.target.dataset.key;
+  if (key) { $("filter").value = $("filter").value === key ? "" : key; page = 0; render(); }
+};
+$("baseline").onchange = $("suite").onchange = $("policy").onchange = $("filter").onchange = () => {page=0; render();};
 $("prev").onclick = () => {page--; render();};
 $("next").onclick = () => {page++; render();};
 $("download").onclick = () => {

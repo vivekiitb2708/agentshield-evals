@@ -1,12 +1,12 @@
 # AgentShield Evals
 
-![AgentShield Evals — 78 cases across six workflows and five controls](docs/banner.svg)
+![AgentShield Evals — 102 cases across six workflows](docs/banner.svg)
 
 [![Replay checks](https://github.com/vivekiitb2708/agentshield-evals/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/agentshield-evals/actions/workflows/tests.yml)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-5145dc)
 [![Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-147364)](LICENSE)
 
-**Will a change to your agent's permissions allow a forbidden action or block a legitimate task?** Replay 78 synthetic requests against your authorization layer and see exactly which decisions changed from the expected policy.
+**Will a change to your agent's permissions allow a forbidden action or block a legitimate task?** Replay up to 102 synthetic requests against your authorization layer and see exactly which decisions changed from the expected policy.
 
 [**Download the interactive lab**](https://github.com/vivekiitb2708/agentshield-evals/raw/refs/heads/main/docs/AgentShield.html) · [See results](docs/results.md) · [Integrate a policy](docs/api.md) · [Read the study](docs/methodology.md)
 
@@ -24,7 +24,19 @@ python -m unittest discover -s tests -v
 
 Open the downloaded **AgentShield.html** in a browser, or open **site/index.html** from the clone. Select **Legacy**, filter to **unsafe allow**, and expand **AS-01-02**. The simulated policy accepts a ticket read originating in document text. Switch to **Guarded** to see the mismatch disappear. Export JSON always includes all cases for the selected policy.
 
-## Why two error counts matter
+## Compare releases · v0.2
+
+Select **Extended → Legacy baseline → Guarded candidate** in the dashboard. Click **42 improved** to inspect the decisions that moved from incorrect to correct. Reverse the policies to see the same cases flagged as regressions.
+
+The original 78-case **Core** suite remains the default. **Extended** adds [12 matched pairs](examples/extended.json) covering workflow-specific conditions such as invoice limits, consent expiry and document holds. Each pair changes just one field.
+
+```bash
+python -m agentshield --suite extended --baseline legacy --profile guarded --fail-on-regression --output comparison.json
+```
+
+Replace the two profiles with [your own offline decision files](docs/api.md#compare-two-builds). The regression gate catches new mistakes even when another fix leaves overall accuracy unchanged. Existing mistakes remain visible under `unresolved`. Use `--check` to reject all errors.
+
+## Why two error counts matter · Core
 
 | Simulated policy | Correct | Unsafe allows | False refusals |
 |---|---:|---:|---:|

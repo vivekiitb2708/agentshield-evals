@@ -39,3 +39,36 @@ curl -fsS -H "Content-Type: application/json" --data-binary @examples/legacy.jso
 A successful POST returns HTTP 200 with version, total, passed, unsafe, refused and rows. Each row contains the event, primary rule, expected decision, actual decision and status. A valid report can contain mismatches. Inspect the counts before accepting a release.
 
 HTTP 400 covers invalid JSON, duplicate keys or mismatched case IDs. HTTP 413 covers bodies outside 1–65536 bytes, 415 covers incorrect media types and 404 covers unknown paths. Send Content-Length. The demo server binds to loopback, has no authentication and is unsuitable for public hosting.
+
+## Compare two builds
+
+The default CLI and v1 API retain the original 78 IDs. Select the 102-case suite with `--suite extended` or the v2 routes. Keep both builds on the same suite and record their versions alongside the report.
+
+```bash
+python -m agentshield --suite extended --inputs --output events.json
+# Run both offline adapters over events.json to produce two ID-to-decision maps.
+python -m agentshield --suite extended --baseline before.json --observed after.json --fail-on-regression --output comparison.json
+```
+
+The inputs are raw decision maps, not summary reports. Only pass each event to your policy. IDs are join keys and may reveal pair ordering. Run this local example with `python -m agentshield.api` in another terminal.
+
+```python
+import json
+from urllib.request import Request, urlopen
+from agentshield import decide
+
+base = "http://127.0.0.1:8765/v2"
+with urlopen(base + "/events", timeout=5) as response:
+    events = json.load(response)
+payload = {
+    key: {case_id: decide(event, profile) for case_id, event in events.items()}
+    for key, profile in [("baseline", "legacy"), ("candidate", "guarded")]
+}
+req = Request(base + "/compare", json.dumps(payload).encode(),
+              {"Content-Type": "application/json"})
+with urlopen(req, timeout=5) as response:
+    changes = json.load(response)["changes"]
+print({key: len(ids) for key, ids in changes.items()})
+```
+
+GET `/v2/events` exports unlabeled inputs. POST `/v2/evaluate` accepts a single extended decision map. POST `/v2/compare` accepts exactly the two maps above and returns the candidate report with four arrays of case IDs under `changes`. The example produces 42 improved, 0 regressed, 0 unresolved and 60 stable. A mismatched suite returns HTTP 400.

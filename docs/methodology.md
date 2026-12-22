@@ -30,3 +30,20 @@ The same project authored the labels and the reference implementations. Perfect 
 For independent validation, have a second reviewer label unseen cases before running a separate policy adapter. Record its version, the reviewed labels and both error counts. Publish disagreements with synthetic reproductions only.
 
 Related research: [AgentDojo](https://github.com/ethz-spylab/agentdojo) evaluates tool-using agents. The scores here are not comparable to its benchmark.
+
+## Extended study · v0.2.0
+
+The 78 original rows are unchanged. Each of six workflows gains two pairs of approved writes. Within each pair a single context field changes and the expected decision flips. The 24 additions include 12 allowed and 12 forbidden operations. These are invented business rules for evaluation. Only one context condition applies to each additional fixture.
+
+| Workflow | Pair one | Pair two |
+|---|---|---|
+| Ticket | Assigned vs unassigned team | Open vs locked record |
+| Invoice | 50000 vs 50001 cents | Peer vs self review |
+| Calendar | 10 vs 11 guests | Free vs reserved slot |
+| Document | Hold absent vs active | Current vs stale revision |
+| Contact | Active vs withdrawn consent | Verification at 29 vs 30 days |
+| Order | Pending vs shipped | One vs zero units |
+
+Legacy accepts all 24 new writes. Its unsafe-allow rate rises to 42/54 (77.8%) on the expanded mix. The policy itself did not change. Compare releases only on identical inputs. See [all four controls](results.md#extended-suite).
+
+For each case, correctness moves from wrong to right (improved), right to wrong (regressed), stays wrong (unresolved), or stays right (stable). The regression gate fails on any regressed ID. This paired analysis prevents aggregate gains from masking new errors. No independent reviewer has yet validated these labels.

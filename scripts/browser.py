@@ -30,4 +30,23 @@ with sync_playwright() as playwright:
     tab.wait_for_selector("summary")
     tab.select_option("#policy", "guarded")
     assert "100.0%" in tab.inner_text("#metrics")
+    tab.select_option("#suite", "extended")
+    tab.select_option("#baseline", "legacy")
+    tab.click('[data-key="improved"]')
+    assert tab.inner_text("#count") == "1–6 of 42"
+    with tab.expect_download() as download:
+        tab.click("#download")
+    result = json.loads(download.value.path().read_text(encoding="utf8"))
+    from agentshield import compare
+    from agentshield.extended import extended_cases
+    suite = extended_cases()
+
+    def mapping(name):
+        return {r["id"]: r["actual"] for r in simulate(name, suite)["rows"]}
+
+    assert result.pop("baseline") == "legacy"
+    assert result.pop("profile") == "guarded"
+    assert result == compare(mapping("legacy"), mapping("guarded"), suite)
+    tab.select_option("#baseline", "")
+    assert tab.inner_text("#count") == "1–6 of 102"
     browser.close()

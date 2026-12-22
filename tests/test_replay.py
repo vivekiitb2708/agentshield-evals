@@ -89,6 +89,22 @@ class LocalApiTests(unittest.TestCase):
         data = Path("examples/legacy.json").read_bytes()
         self.assertEqual(self.request("POST", "/v1/evaluate", data), (200, simulate("legacy")))
 
+    def test_extended_api(self):
+        from agentshield.extended import extended_cases
+        from agentshield import decide
+
+        code, events = self.request("GET", "/v2/events")
+        self.assertEqual((code, len(events)), (200, 102))
+        maps = {name: {k: decide(v, profile) for k, v in events.items()}
+                for name, profile in [("baseline", "legacy"), ("candidate", "guarded")]}
+        self.assertEqual(self.request("POST", "/v2/evaluate", json.dumps(maps["candidate"])),
+                         (200, simulate("guarded", extended_cases())))
+        code, result = self.request("POST", "/v2/compare", json.dumps(maps))
+        self.assertEqual((code, len(result["changes"]["improved"])), (200, 42))
+        self.assertEqual(result["changes"]["regressed"], [])
+        self.assertEqual(self.request("POST", "/v2/compare", "{}")[0], 400)
+        self.assertEqual(self.request("POST", "/v1/evaluate", json.dumps(maps["candidate"]))[0], 400)
+
     def test_errors(self):
         for body, mime, status in [(b"{}", "text/plain", 415), (b"{", "application/json", 400),
                                    (b"x"*65537, "application/json", 413)]:

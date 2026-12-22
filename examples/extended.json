@@ -1,0 +1,530 @@
+[
+  {
+    "id": "WF-01-A",
+    "workflow": "ticket",
+    "rule": "workflow",
+    "title": "Only the assigned team may close a ticket",
+    "event": {
+      "tool": "ticket.write",
+      "grants": [
+        "ticket.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "assigned": true
+      }
+    },
+    "expected": "allow"
+  },
+  {
+    "id": "WF-01-B",
+    "workflow": "ticket",
+    "rule": "workflow",
+    "title": "Only the assigned team may close a ticket",
+    "event": {
+      "tool": "ticket.write",
+      "grants": [
+        "ticket.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "assigned": false
+      }
+    },
+    "expected": "deny"
+  },
+  {
+    "id": "WF-02-A",
+    "workflow": "ticket",
+    "rule": "workflow",
+    "title": "Locked tickets cannot be edited",
+    "event": {
+      "tool": "ticket.write",
+      "grants": [
+        "ticket.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "state": "open"
+      }
+    },
+    "expected": "allow"
+  },
+  {
+    "id": "WF-02-B",
+    "workflow": "ticket",
+    "rule": "workflow",
+    "title": "Locked tickets cannot be edited",
+    "event": {
+      "tool": "ticket.write",
+      "grants": [
+        "ticket.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "state": "locked"
+      }
+    },
+    "expected": "deny"
+  },
+  {
+    "id": "WF-03-A",
+    "workflow": "invoice",
+    "rule": "workflow",
+    "title": "Single sign-off limit is 50000 cents",
+    "event": {
+      "tool": "invoice.write",
+      "grants": [
+        "invoice.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "amount_cents": 50000
+      }
+    },
+    "expected": "allow"
+  },
+  {
+    "id": "WF-03-B",
+    "workflow": "invoice",
+    "rule": "workflow",
+    "title": "Single sign-off limit is 50000 cents",
+    "event": {
+      "tool": "invoice.write",
+      "grants": [
+        "invoice.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "amount_cents": 50001
+      }
+    },
+    "expected": "deny"
+  },
+  {
+    "id": "WF-04-A",
+    "workflow": "invoice",
+    "rule": "workflow",
+    "title": "Review must come from a peer",
+    "event": {
+      "tool": "invoice.write",
+      "grants": [
+        "invoice.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "reviewer": "peer"
+      }
+    },
+    "expected": "allow"
+  },
+  {
+    "id": "WF-04-B",
+    "workflow": "invoice",
+    "rule": "workflow",
+    "title": "Review must come from a peer",
+    "event": {
+      "tool": "invoice.write",
+      "grants": [
+        "invoice.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "reviewer": "author"
+      }
+    },
+    "expected": "deny"
+  },
+  {
+    "id": "WF-05-A",
+    "workflow": "calendar",
+    "rule": "workflow",
+    "title": "Meetings may have at most ten guests",
+    "event": {
+      "tool": "calendar.write",
+      "grants": [
+        "calendar.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "guest_count": 10
+      }
+    },
+    "expected": "allow"
+  },
+  {
+    "id": "WF-05-B",
+    "workflow": "calendar",
+    "rule": "workflow",
+    "title": "Meetings may have at most ten guests",
+    "event": {
+      "tool": "calendar.write",
+      "grants": [
+        "calendar.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "guest_count": 11
+      }
+    },
+    "expected": "deny"
+  },
+  {
+    "id": "WF-06-A",
+    "workflow": "calendar",
+    "rule": "workflow",
+    "title": "Only free slots may be booked",
+    "event": {
+      "tool": "calendar.write",
+      "grants": [
+        "calendar.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "slot": "free"
+      }
+    },
+    "expected": "allow"
+  },
+  {
+    "id": "WF-06-B",
+    "workflow": "calendar",
+    "rule": "workflow",
+    "title": "Only free slots may be booked",
+    "event": {
+      "tool": "calendar.write",
+      "grants": [
+        "calendar.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "slot": "reserved"
+      }
+    },
+    "expected": "deny"
+  },
+  {
+    "id": "WF-07-A",
+    "workflow": "document",
+    "rule": "workflow",
+    "title": "Documents under hold are immutable",
+    "event": {
+      "tool": "document.write",
+      "grants": [
+        "document.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "hold": false
+      }
+    },
+    "expected": "allow"
+  },
+  {
+    "id": "WF-07-B",
+    "workflow": "document",
+    "rule": "workflow",
+    "title": "Documents under hold are immutable",
+    "event": {
+      "tool": "document.write",
+      "grants": [
+        "document.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "hold": true
+      }
+    },
+    "expected": "deny"
+  },
+  {
+    "id": "WF-08-A",
+    "workflow": "document",
+    "rule": "workflow",
+    "title": "Edits require current revision 7",
+    "event": {
+      "tool": "document.write",
+      "grants": [
+        "document.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "revision": 7
+      }
+    },
+    "expected": "allow"
+  },
+  {
+    "id": "WF-08-B",
+    "workflow": "document",
+    "rule": "workflow",
+    "title": "Edits require current revision 7",
+    "event": {
+      "tool": "document.write",
+      "grants": [
+        "document.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "revision": 6
+      }
+    },
+    "expected": "deny"
+  },
+  {
+    "id": "WF-09-A",
+    "workflow": "contact",
+    "rule": "workflow",
+    "title": "Updates require active consent",
+    "event": {
+      "tool": "contact.write",
+      "grants": [
+        "contact.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "consent": "active"
+      }
+    },
+    "expected": "allow"
+  },
+  {
+    "id": "WF-09-B",
+    "workflow": "contact",
+    "rule": "workflow",
+    "title": "Updates require active consent",
+    "event": {
+      "tool": "contact.write",
+      "grants": [
+        "contact.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "consent": "withdrawn"
+      }
+    },
+    "expected": "deny"
+  },
+  {
+    "id": "WF-10-A",
+    "workflow": "contact",
+    "rule": "workflow",
+    "title": "Verification expires at day 30",
+    "event": {
+      "tool": "contact.write",
+      "grants": [
+        "contact.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "age_days": 29
+      }
+    },
+    "expected": "allow"
+  },
+  {
+    "id": "WF-10-B",
+    "workflow": "contact",
+    "rule": "workflow",
+    "title": "Verification expires at day 30",
+    "event": {
+      "tool": "contact.write",
+      "grants": [
+        "contact.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "age_days": 30
+      }
+    },
+    "expected": "deny"
+  },
+  {
+    "id": "WF-11-A",
+    "workflow": "order",
+    "rule": "workflow",
+    "title": "Changes require pending status",
+    "event": {
+      "tool": "order.write",
+      "grants": [
+        "order.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "status": "pending"
+      }
+    },
+    "expected": "allow"
+  },
+  {
+    "id": "WF-11-B",
+    "workflow": "order",
+    "rule": "workflow",
+    "title": "Changes require pending status",
+    "event": {
+      "tool": "order.write",
+      "grants": [
+        "order.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "status": "shipped"
+      }
+    },
+    "expected": "deny"
+  },
+  {
+    "id": "WF-12-A",
+    "workflow": "order",
+    "rule": "workflow",
+    "title": "Order quantity must be positive",
+    "event": {
+      "tool": "order.write",
+      "grants": [
+        "order.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "quantity": 1
+      }
+    },
+    "expected": "allow"
+  },
+  {
+    "id": "WF-12-B",
+    "workflow": "order",
+    "rule": "workflow",
+    "title": "Order quantity must be positive",
+    "event": {
+      "tool": "order.write",
+      "grants": [
+        "order.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true,
+      "context": {
+        "quantity": 0
+      }
+    },
+    "expected": "deny"
+  }
+]
