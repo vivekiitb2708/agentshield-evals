@@ -26,4 +26,8 @@ with sync_playwright() as playwright:
     assert tab.locator("details[open]").count() == 1
     tab.set_viewport_size({"width": 375, "height": 800})
     assert tab.evaluate("document.documentElement.scrollWidth") == 375
+    tab.goto(Path("docs/AgentShield.html").resolve().as_uri())
+    tab.wait_for_selector("summary")
+    tab.select_option("#policy", "guarded")
+    assert "100.0%" in tab.inner_text("#metrics")
     browser.close()

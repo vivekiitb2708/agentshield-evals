@@ -19,3 +19,13 @@ Path("site/data.js").write_text("const dataset = "+json.dumps(data)+";\n")
 Path("docs/results.md").write_text("# Reference replay · v0.1.0\n\n"+"\n".join(table)+
     "\n\nSynthetic policy simulations only. Rebuild with `python build.py`. "
     "See [methodology](methodology.md) for denominators and limitations.\n", encoding="utf8")
+
+# Package the lab for offline review without a server or a repository clone.
+site = Path("site")
+html = (site / "index.html").read_text(encoding="utf8")
+html = html.replace('<link rel="stylesheet" href="style.css">',
+                    '<style>' + (site / "style.css").read_text(encoding="utf8") + '</style>')
+for name in ("data.js", "app.js"):
+    html = html.replace(f'<script src="{name}"></script>',
+                        '<script>' + (site / name).read_text(encoding="utf8") + '</script>')
+Path("docs/AgentShield.html").write_text(html, encoding="utf8")

@@ -11,8 +11,26 @@ permissions:
   id-token: write
 concurrency: pages
 jobs:
-  publish:
+  readiness:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.setup.outputs.enabled }}
+    steps:
+      - name: Check Pages setup
+        id: setup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Select GitHub Actions in Settings > Pages before deploying."
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then exit 1; fi
+          fi
+  publish:
+    needs: readiness
+    if: needs.readiness.outputs.enabled == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -23,8 +41,6 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

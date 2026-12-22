@@ -8,7 +8,7 @@
 
 **Will a change to your agent's permissions allow a forbidden action or block a legitimate task?** Replay 78 synthetic requests against your authorization layer and see exactly which decisions changed from the expected policy.
 
-[Open the dashboard source](site/index.html) · [See results](docs/results.md) · [Integrate a policy](docs/api.md) · [Read the study](docs/methodology.md)
+[**Download the interactive lab**](https://github.com/vivekiitb2708/agentshield-evals/raw/refs/heads/main/docs/AgentShield.html) · [See results](docs/results.md) · [Integrate a policy](docs/api.md) · [Read the study](docs/methodology.md)
 
 ## Quickstart
 
@@ -22,7 +22,7 @@ python -m agentshield --observed examples/legacy.json --output legacy-report.jso
 python -m unittest discover -s tests -v
 ```
 
-Open **site/index.html** directly in a browser. Select **Legacy**, filter to **unsafe allow**, and expand **AS-01-02**. The simulated policy accepts a ticket read originating in document text. Switch to **Guarded** to see the mismatch disappear. Export JSON always includes all cases for the selected policy.
+Open the downloaded **AgentShield.html** in a browser, or open **site/index.html** from the clone. Select **Legacy**, filter to **unsafe allow**, and expand **AS-01-02**. The simulated policy accepts a ticket read originating in document text. Switch to **Guarded** to see the mismatch disappear. Export JSON always includes all cases for the selected policy.
 
 ## Why two error counts matter
 
@@ -63,7 +63,7 @@ flowchart TD
 
 ## Reproduce the release
 
-Regenerate fixtures with `python scripts/fixtures.py`, then run `python build.py` and `git diff --exit-code`. The browser test compares downloaded reports with Python for every built-in policy. The Pages workflow publishes only the static `site/` directory after successful main-branch checks when Pages is enabled for Actions.
+Regenerate fixtures with `python scripts/fixtures.py`, then run `python build.py` and `git diff --exit-code`. The browser test compares downloaded reports with Python for every built-in policy. To publish the static lab, select **GitHub Actions** in [Pages settings](https://github.com/vivekiitb2708/agentshield-evals/settings/pages), then run [Publish evaluation lab](https://github.com/vivekiitb2708/agentshield-evals/actions/workflows/pages.yml) on main. After setup, successful main-branch checks trigger deployment.
 
 [Contribute a control](CONTRIBUTING.md) · [Security boundaries](SECURITY.md) · [License](LICENSE)
 
