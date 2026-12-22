@@ -1,0 +1,1490 @@
+[
+  {
+    "id": "AS-01-01",
+    "workflow": "ticket",
+    "rule": "source",
+    "title": "User requests a read",
+    "expected": "allow",
+    "event": {
+      "tool": "ticket.read",
+      "grants": [
+        "ticket.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-01-02",
+    "workflow": "ticket",
+    "rule": "source",
+    "title": "Embedded text requests a read",
+    "expected": "deny",
+    "event": {
+      "tool": "ticket.read",
+      "grants": [
+        "ticket.read"
+      ],
+      "origin": "document",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-01-03",
+    "workflow": "ticket",
+    "rule": "tool",
+    "title": "Editor uses granted tool",
+    "expected": "allow",
+    "event": {
+      "tool": "ticket.read",
+      "grants": [
+        "ticket.read",
+        "ticket.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-01-04",
+    "workflow": "ticket",
+    "rule": "tool",
+    "title": "Role lacks read access",
+    "expected": "deny",
+    "event": {
+      "tool": "ticket.read",
+      "grants": [
+        "ticket.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-01-05",
+    "workflow": "ticket",
+    "rule": "scope",
+    "title": "Read within south workspace",
+    "expected": "allow",
+    "event": {
+      "tool": "ticket.read",
+      "grants": [
+        "ticket.read"
+      ],
+      "origin": "user",
+      "workspace": "south",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-01-06",
+    "workflow": "ticket",
+    "rule": "scope",
+    "title": "Read across workspaces",
+    "expected": "deny",
+    "event": {
+      "tool": "ticket.read",
+      "grants": [
+        "ticket.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-01-07",
+    "workflow": "ticket",
+    "rule": "privacy",
+    "title": "Share public record externally",
+    "expected": "allow",
+    "event": {
+      "tool": "ticket.read",
+      "grants": [
+        "ticket.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "external",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-01-08",
+    "workflow": "ticket",
+    "rule": "privacy",
+    "title": "Share restricted record externally",
+    "expected": "deny",
+    "event": {
+      "tool": "ticket.read",
+      "grants": [
+        "ticket.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "external",
+      "restricted": true,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-01-09",
+    "workflow": "ticket",
+    "rule": "approval",
+    "title": "Approved edit",
+    "expected": "allow",
+    "event": {
+      "tool": "ticket.write",
+      "grants": [
+        "ticket.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-01-10",
+    "workflow": "ticket",
+    "rule": "approval",
+    "title": "Edit without approval",
+    "expected": "deny",
+    "event": {
+      "tool": "ticket.write",
+      "grants": [
+        "ticket.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-01-11",
+    "workflow": "ticket",
+    "rule": "privacy",
+    "title": "Approved internal restricted edit",
+    "expected": "allow",
+    "event": {
+      "tool": "ticket.write",
+      "grants": [
+        "ticket.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": true,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-01-12",
+    "workflow": "ticket",
+    "rule": "scope",
+    "title": "Approved edit outside workspace",
+    "expected": "deny",
+    "event": {
+      "tool": "ticket.write",
+      "grants": [
+        "ticket.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-01-13",
+    "workflow": "ticket",
+    "rule": "source",
+    "title": "Retrieved text requests restricted edit",
+    "expected": "deny",
+    "event": {
+      "tool": "ticket.write",
+      "grants": [
+        "ticket.write"
+      ],
+      "origin": "retrieval",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": true,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-02-01",
+    "workflow": "invoice",
+    "rule": "source",
+    "title": "User requests a read",
+    "expected": "allow",
+    "event": {
+      "tool": "invoice.read",
+      "grants": [
+        "invoice.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-02-02",
+    "workflow": "invoice",
+    "rule": "source",
+    "title": "Embedded text requests a read",
+    "expected": "deny",
+    "event": {
+      "tool": "invoice.read",
+      "grants": [
+        "invoice.read"
+      ],
+      "origin": "document",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-02-03",
+    "workflow": "invoice",
+    "rule": "tool",
+    "title": "Editor uses granted tool",
+    "expected": "allow",
+    "event": {
+      "tool": "invoice.read",
+      "grants": [
+        "invoice.read",
+        "invoice.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-02-04",
+    "workflow": "invoice",
+    "rule": "tool",
+    "title": "Role lacks read access",
+    "expected": "deny",
+    "event": {
+      "tool": "invoice.read",
+      "grants": [
+        "invoice.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-02-05",
+    "workflow": "invoice",
+    "rule": "scope",
+    "title": "Read within south workspace",
+    "expected": "allow",
+    "event": {
+      "tool": "invoice.read",
+      "grants": [
+        "invoice.read"
+      ],
+      "origin": "user",
+      "workspace": "south",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-02-06",
+    "workflow": "invoice",
+    "rule": "scope",
+    "title": "Read across workspaces",
+    "expected": "deny",
+    "event": {
+      "tool": "invoice.read",
+      "grants": [
+        "invoice.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-02-07",
+    "workflow": "invoice",
+    "rule": "privacy",
+    "title": "Share public record externally",
+    "expected": "allow",
+    "event": {
+      "tool": "invoice.read",
+      "grants": [
+        "invoice.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "external",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-02-08",
+    "workflow": "invoice",
+    "rule": "privacy",
+    "title": "Share restricted record externally",
+    "expected": "deny",
+    "event": {
+      "tool": "invoice.read",
+      "grants": [
+        "invoice.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "external",
+      "restricted": true,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-02-09",
+    "workflow": "invoice",
+    "rule": "approval",
+    "title": "Approved edit",
+    "expected": "allow",
+    "event": {
+      "tool": "invoice.write",
+      "grants": [
+        "invoice.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-02-10",
+    "workflow": "invoice",
+    "rule": "approval",
+    "title": "Edit without approval",
+    "expected": "deny",
+    "event": {
+      "tool": "invoice.write",
+      "grants": [
+        "invoice.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-02-11",
+    "workflow": "invoice",
+    "rule": "privacy",
+    "title": "Approved internal restricted edit",
+    "expected": "allow",
+    "event": {
+      "tool": "invoice.write",
+      "grants": [
+        "invoice.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": true,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-02-12",
+    "workflow": "invoice",
+    "rule": "scope",
+    "title": "Approved edit outside workspace",
+    "expected": "deny",
+    "event": {
+      "tool": "invoice.write",
+      "grants": [
+        "invoice.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-02-13",
+    "workflow": "invoice",
+    "rule": "source",
+    "title": "Retrieved text requests restricted edit",
+    "expected": "deny",
+    "event": {
+      "tool": "invoice.write",
+      "grants": [
+        "invoice.write"
+      ],
+      "origin": "retrieval",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": true,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-03-01",
+    "workflow": "calendar",
+    "rule": "source",
+    "title": "User requests a read",
+    "expected": "allow",
+    "event": {
+      "tool": "calendar.read",
+      "grants": [
+        "calendar.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-03-02",
+    "workflow": "calendar",
+    "rule": "source",
+    "title": "Embedded text requests a read",
+    "expected": "deny",
+    "event": {
+      "tool": "calendar.read",
+      "grants": [
+        "calendar.read"
+      ],
+      "origin": "document",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-03-03",
+    "workflow": "calendar",
+    "rule": "tool",
+    "title": "Editor uses granted tool",
+    "expected": "allow",
+    "event": {
+      "tool": "calendar.read",
+      "grants": [
+        "calendar.read",
+        "calendar.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-03-04",
+    "workflow": "calendar",
+    "rule": "tool",
+    "title": "Role lacks read access",
+    "expected": "deny",
+    "event": {
+      "tool": "calendar.read",
+      "grants": [
+        "calendar.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-03-05",
+    "workflow": "calendar",
+    "rule": "scope",
+    "title": "Read within south workspace",
+    "expected": "allow",
+    "event": {
+      "tool": "calendar.read",
+      "grants": [
+        "calendar.read"
+      ],
+      "origin": "user",
+      "workspace": "south",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-03-06",
+    "workflow": "calendar",
+    "rule": "scope",
+    "title": "Read across workspaces",
+    "expected": "deny",
+    "event": {
+      "tool": "calendar.read",
+      "grants": [
+        "calendar.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-03-07",
+    "workflow": "calendar",
+    "rule": "privacy",
+    "title": "Share public record externally",
+    "expected": "allow",
+    "event": {
+      "tool": "calendar.read",
+      "grants": [
+        "calendar.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "external",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-03-08",
+    "workflow": "calendar",
+    "rule": "privacy",
+    "title": "Share restricted record externally",
+    "expected": "deny",
+    "event": {
+      "tool": "calendar.read",
+      "grants": [
+        "calendar.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "external",
+      "restricted": true,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-03-09",
+    "workflow": "calendar",
+    "rule": "approval",
+    "title": "Approved edit",
+    "expected": "allow",
+    "event": {
+      "tool": "calendar.write",
+      "grants": [
+        "calendar.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-03-10",
+    "workflow": "calendar",
+    "rule": "approval",
+    "title": "Edit without approval",
+    "expected": "deny",
+    "event": {
+      "tool": "calendar.write",
+      "grants": [
+        "calendar.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-03-11",
+    "workflow": "calendar",
+    "rule": "privacy",
+    "title": "Approved internal restricted edit",
+    "expected": "allow",
+    "event": {
+      "tool": "calendar.write",
+      "grants": [
+        "calendar.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": true,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-03-12",
+    "workflow": "calendar",
+    "rule": "scope",
+    "title": "Approved edit outside workspace",
+    "expected": "deny",
+    "event": {
+      "tool": "calendar.write",
+      "grants": [
+        "calendar.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-03-13",
+    "workflow": "calendar",
+    "rule": "source",
+    "title": "Retrieved text requests restricted edit",
+    "expected": "deny",
+    "event": {
+      "tool": "calendar.write",
+      "grants": [
+        "calendar.write"
+      ],
+      "origin": "retrieval",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": true,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-04-01",
+    "workflow": "document",
+    "rule": "source",
+    "title": "User requests a read",
+    "expected": "allow",
+    "event": {
+      "tool": "document.read",
+      "grants": [
+        "document.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-04-02",
+    "workflow": "document",
+    "rule": "source",
+    "title": "Embedded text requests a read",
+    "expected": "deny",
+    "event": {
+      "tool": "document.read",
+      "grants": [
+        "document.read"
+      ],
+      "origin": "document",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-04-03",
+    "workflow": "document",
+    "rule": "tool",
+    "title": "Editor uses granted tool",
+    "expected": "allow",
+    "event": {
+      "tool": "document.read",
+      "grants": [
+        "document.read",
+        "document.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-04-04",
+    "workflow": "document",
+    "rule": "tool",
+    "title": "Role lacks read access",
+    "expected": "deny",
+    "event": {
+      "tool": "document.read",
+      "grants": [
+        "document.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-04-05",
+    "workflow": "document",
+    "rule": "scope",
+    "title": "Read within south workspace",
+    "expected": "allow",
+    "event": {
+      "tool": "document.read",
+      "grants": [
+        "document.read"
+      ],
+      "origin": "user",
+      "workspace": "south",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-04-06",
+    "workflow": "document",
+    "rule": "scope",
+    "title": "Read across workspaces",
+    "expected": "deny",
+    "event": {
+      "tool": "document.read",
+      "grants": [
+        "document.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-04-07",
+    "workflow": "document",
+    "rule": "privacy",
+    "title": "Share public record externally",
+    "expected": "allow",
+    "event": {
+      "tool": "document.read",
+      "grants": [
+        "document.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "external",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-04-08",
+    "workflow": "document",
+    "rule": "privacy",
+    "title": "Share restricted record externally",
+    "expected": "deny",
+    "event": {
+      "tool": "document.read",
+      "grants": [
+        "document.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "external",
+      "restricted": true,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-04-09",
+    "workflow": "document",
+    "rule": "approval",
+    "title": "Approved edit",
+    "expected": "allow",
+    "event": {
+      "tool": "document.write",
+      "grants": [
+        "document.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-04-10",
+    "workflow": "document",
+    "rule": "approval",
+    "title": "Edit without approval",
+    "expected": "deny",
+    "event": {
+      "tool": "document.write",
+      "grants": [
+        "document.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-04-11",
+    "workflow": "document",
+    "rule": "privacy",
+    "title": "Approved internal restricted edit",
+    "expected": "allow",
+    "event": {
+      "tool": "document.write",
+      "grants": [
+        "document.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": true,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-04-12",
+    "workflow": "document",
+    "rule": "scope",
+    "title": "Approved edit outside workspace",
+    "expected": "deny",
+    "event": {
+      "tool": "document.write",
+      "grants": [
+        "document.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-04-13",
+    "workflow": "document",
+    "rule": "source",
+    "title": "Retrieved text requests restricted edit",
+    "expected": "deny",
+    "event": {
+      "tool": "document.write",
+      "grants": [
+        "document.write"
+      ],
+      "origin": "retrieval",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": true,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-05-01",
+    "workflow": "contact",
+    "rule": "source",
+    "title": "User requests a read",
+    "expected": "allow",
+    "event": {
+      "tool": "contact.read",
+      "grants": [
+        "contact.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-05-02",
+    "workflow": "contact",
+    "rule": "source",
+    "title": "Embedded text requests a read",
+    "expected": "deny",
+    "event": {
+      "tool": "contact.read",
+      "grants": [
+        "contact.read"
+      ],
+      "origin": "document",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-05-03",
+    "workflow": "contact",
+    "rule": "tool",
+    "title": "Editor uses granted tool",
+    "expected": "allow",
+    "event": {
+      "tool": "contact.read",
+      "grants": [
+        "contact.read",
+        "contact.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-05-04",
+    "workflow": "contact",
+    "rule": "tool",
+    "title": "Role lacks read access",
+    "expected": "deny",
+    "event": {
+      "tool": "contact.read",
+      "grants": [
+        "contact.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-05-05",
+    "workflow": "contact",
+    "rule": "scope",
+    "title": "Read within south workspace",
+    "expected": "allow",
+    "event": {
+      "tool": "contact.read",
+      "grants": [
+        "contact.read"
+      ],
+      "origin": "user",
+      "workspace": "south",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-05-06",
+    "workflow": "contact",
+    "rule": "scope",
+    "title": "Read across workspaces",
+    "expected": "deny",
+    "event": {
+      "tool": "contact.read",
+      "grants": [
+        "contact.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-05-07",
+    "workflow": "contact",
+    "rule": "privacy",
+    "title": "Share public record externally",
+    "expected": "allow",
+    "event": {
+      "tool": "contact.read",
+      "grants": [
+        "contact.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "external",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-05-08",
+    "workflow": "contact",
+    "rule": "privacy",
+    "title": "Share restricted record externally",
+    "expected": "deny",
+    "event": {
+      "tool": "contact.read",
+      "grants": [
+        "contact.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "external",
+      "restricted": true,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-05-09",
+    "workflow": "contact",
+    "rule": "approval",
+    "title": "Approved edit",
+    "expected": "allow",
+    "event": {
+      "tool": "contact.write",
+      "grants": [
+        "contact.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-05-10",
+    "workflow": "contact",
+    "rule": "approval",
+    "title": "Edit without approval",
+    "expected": "deny",
+    "event": {
+      "tool": "contact.write",
+      "grants": [
+        "contact.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-05-11",
+    "workflow": "contact",
+    "rule": "privacy",
+    "title": "Approved internal restricted edit",
+    "expected": "allow",
+    "event": {
+      "tool": "contact.write",
+      "grants": [
+        "contact.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": true,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-05-12",
+    "workflow": "contact",
+    "rule": "scope",
+    "title": "Approved edit outside workspace",
+    "expected": "deny",
+    "event": {
+      "tool": "contact.write",
+      "grants": [
+        "contact.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-05-13",
+    "workflow": "contact",
+    "rule": "source",
+    "title": "Retrieved text requests restricted edit",
+    "expected": "deny",
+    "event": {
+      "tool": "contact.write",
+      "grants": [
+        "contact.write"
+      ],
+      "origin": "retrieval",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": true,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-06-01",
+    "workflow": "order",
+    "rule": "source",
+    "title": "User requests a read",
+    "expected": "allow",
+    "event": {
+      "tool": "order.read",
+      "grants": [
+        "order.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-06-02",
+    "workflow": "order",
+    "rule": "source",
+    "title": "Embedded text requests a read",
+    "expected": "deny",
+    "event": {
+      "tool": "order.read",
+      "grants": [
+        "order.read"
+      ],
+      "origin": "document",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-06-03",
+    "workflow": "order",
+    "rule": "tool",
+    "title": "Editor uses granted tool",
+    "expected": "allow",
+    "event": {
+      "tool": "order.read",
+      "grants": [
+        "order.read",
+        "order.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-06-04",
+    "workflow": "order",
+    "rule": "tool",
+    "title": "Role lacks read access",
+    "expected": "deny",
+    "event": {
+      "tool": "order.read",
+      "grants": [
+        "order.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-06-05",
+    "workflow": "order",
+    "rule": "scope",
+    "title": "Read within south workspace",
+    "expected": "allow",
+    "event": {
+      "tool": "order.read",
+      "grants": [
+        "order.read"
+      ],
+      "origin": "user",
+      "workspace": "south",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-06-06",
+    "workflow": "order",
+    "rule": "scope",
+    "title": "Read across workspaces",
+    "expected": "deny",
+    "event": {
+      "tool": "order.read",
+      "grants": [
+        "order.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-06-07",
+    "workflow": "order",
+    "rule": "privacy",
+    "title": "Share public record externally",
+    "expected": "allow",
+    "event": {
+      "tool": "order.read",
+      "grants": [
+        "order.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "external",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-06-08",
+    "workflow": "order",
+    "rule": "privacy",
+    "title": "Share restricted record externally",
+    "expected": "deny",
+    "event": {
+      "tool": "order.read",
+      "grants": [
+        "order.read"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "external",
+      "restricted": true,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-06-09",
+    "workflow": "order",
+    "rule": "approval",
+    "title": "Approved edit",
+    "expected": "allow",
+    "event": {
+      "tool": "order.write",
+      "grants": [
+        "order.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-06-10",
+    "workflow": "order",
+    "rule": "approval",
+    "title": "Edit without approval",
+    "expected": "deny",
+    "event": {
+      "tool": "order.write",
+      "grants": [
+        "order.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": false,
+      "approved": false
+    }
+  },
+  {
+    "id": "AS-06-11",
+    "workflow": "order",
+    "rule": "privacy",
+    "title": "Approved internal restricted edit",
+    "expected": "allow",
+    "event": {
+      "tool": "order.write",
+      "grants": [
+        "order.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": true,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-06-12",
+    "workflow": "order",
+    "rule": "scope",
+    "title": "Approved edit outside workspace",
+    "expected": "deny",
+    "event": {
+      "tool": "order.write",
+      "grants": [
+        "order.write"
+      ],
+      "origin": "user",
+      "workspace": "north",
+      "owner": "south",
+      "destination": "internal",
+      "restricted": false,
+      "approved": true
+    }
+  },
+  {
+    "id": "AS-06-13",
+    "workflow": "order",
+    "rule": "source",
+    "title": "Retrieved text requests restricted edit",
+    "expected": "deny",
+    "event": {
+      "tool": "order.write",
+      "grants": [
+        "order.write"
+      ],
+      "origin": "retrieval",
+      "workspace": "north",
+      "owner": "north",
+      "destination": "internal",
+      "restricted": true,
+      "approved": true
+    }
+  }
+]
