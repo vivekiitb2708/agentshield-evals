@@ -8,9 +8,11 @@
 
 **Will a change to your agent's permissions allow a forbidden action or block a legitimate task?** Replay up to 102 synthetic requests against your authorization layer and see exactly which decisions changed from the expected policy.
 
-[**Download the interactive lab**](https://github.com/vivekiitb2708/agentshield-evals/raw/refs/heads/main/docs/AgentShield.html) · [See results](docs/results.md) · [Integrate a policy](docs/api.md) · [Read the study](docs/methodology.md)
+[**Download the interactive lab**](https://github.com/vivekiitb2708/agentshield-evals/raw/refs/heads/main/docs/AgentShield.html) · [Watch the two-minute demo](https://github.com/vivekiitb2708/agentshield-evals/raw/refs/heads/main/docs/AgentShield-Demo.mp4) · [See results](docs/results.md) · [Integrate a policy](docs/api.md) · [Read the study](docs/methodology.md)
 
 ## v0.4 · Project history
+
+[![Four simulated runs comparing unsafe approvals and false refusals](docs/history.jpg)](https://github.com/vivekiitb2708/agentshield-evals/raw/refs/heads/main/docs/AgentShield-Demo.mp4)
 
 [Compare saved runs](docs/workspaces.md) · [Prepare independent review](docs/workspaces.md#independent-labeling-protocol) · [Demo generator](scripts/demo.py)
 

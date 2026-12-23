@@ -60,3 +60,5 @@ em.bad{background:#fff0ec}pre{white-space:pre-wrap;background:#f5f6fa;padding:12
 .offers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:20px 0;color:#d3d6ee}
 .offers h3{color:white;margin-bottom:7px}
 @media(max-width:720px){.offers{grid-template-columns:1fr}.timeline label{margin-left:0}.timeline select{max-width:145px}}
+
+@media(min-width:721px){.timeline select{max-width:280px}}
