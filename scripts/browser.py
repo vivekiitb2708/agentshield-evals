@@ -22,7 +22,7 @@ with sync_playwright() as playwright:
     tab.select_option("#policy", "deny-all")
     tab.select_option("#filter", "false refusal")
     tab.click("#next")
-    tab.locator("summary").first.click()
+    tab.locator("#log summary").first.click()
     assert tab.locator("details[open]").count() == 1
     tab.set_viewport_size({"width": 375, "height": 800})
     assert tab.evaluate("document.documentElement.scrollWidth") == 375
@@ -58,4 +58,24 @@ with sync_playwright() as playwright:
     assert tab.locator("#policy option").count() == 4
     tab.set_input_files("#csv", "examples/legacy.csv")
     tab.wait_for_selector("#message:text-matches('Invalid decision')")
+    tab.click("#trend button:last-child")
+    assert "42 new errors" in tab.inner_text("#brief")
+    assert tab.inner_text("[data-key=regressed]").lower() == "42 regressed"
+    tab.click("#trend button:nth-child(2)")
+    assert "48 legitimate" in tab.inner_text("#brief")
+    sample = {"format":"agentshield-history-1", "project":"trial", "suite":"extended",
+              "runs":[{"name":name, "decisions":mapping(name)} for name in ["legacy","guarded"]]}
+    def load_project():
+        tab.set_input_files("#historyFile", {"name":"history.json", "mimeType":"application/json",
+                                            "buffer":json.dumps(sample).encode()})
+    load_project()
+    tab.wait_for_selector("#origin:text('Local import')")
+    assert "42 fixes" in tab.inner_text("#brief")
+    assert tab.evaluate("document.documentElement.scrollWidth") == 375
+    sample["runs"][0]["decisions"].pop("WF-01-A")
+    load_project()
+    tab.wait_for_selector("#historyNote:text-matches('Cannot load')")
+    assert tab.locator("#projects option").count() == 2
+    tab.select_option("#suite", "core")
+    assert tab.locator("#policy option").count() == 4
     browser.close()

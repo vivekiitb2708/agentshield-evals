@@ -49,8 +49,8 @@ def history(db, suite):
     previous = None
     runs = []
     for name, when, raw in db.execute(
-        "SELECT name,created,decisions FROM runs WHERE suite=? AND version=? ORDER BY seq",
-        (suite, __version__),
+        "SELECT name,created,decisions FROM runs WHERE suite=? AND version IN (?,?) ORDER BY seq",
+        (suite, __version__, "0.3.0"),
     ):
         current = json.loads(raw)
         report = evaluate(current, rows) if previous is None else compare(previous, current, rows)
@@ -64,8 +64,8 @@ def history(db, suite):
 
 
 def retrieve(db, name, suite):
-    row = db.execute("SELECT decisions FROM runs WHERE name=? AND suite=? AND version=?",
-                     (name, suite, __version__)).fetchone()
+    row = db.execute("SELECT decisions FROM runs WHERE name=? AND suite=? AND version IN (?,?)",
+                     (name, suite, __version__, "0.3.0")).fetchone()
     if not row:
         raise ValueError("run missing or incompatible suite/version")
     return json.loads(row[0])
@@ -82,13 +82,16 @@ def open_ledger(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", type=Path, default=Path.home()/".agentshield.sqlite3")
+    storage = parser.add_mutually_exclusive_group()
+    storage.add_argument("--project")
+    storage.add_argument("--db", type=Path, default=Path.home()/".agentshield.sqlite3")
     parser.add_argument("--suite", choices=["core", "extended"], default="core")
     commands = parser.add_subparsers(dest="action", required=True)
     add = commands.add_parser("add")
     add.add_argument("name")
     add.add_argument("file", type=Path)
     commands.add_parser("history")
+    commands.add_parser("snapshot")
     diff = commands.add_parser("compare")
     diff.add_argument("before")
     diff.add_argument("after")
@@ -96,9 +99,13 @@ def main():
     diff.add_argument("--check", action="store_true", help="fail on new errors")
     args = parser.parse_args()
     try:
-        with closing(open_ledger(args.db)) as db:
+        from .workspace import project_path, snapshot
+        db_path = project_path(Path.home()/".agentshield", args.project) if args.project else args.db
+        with closing(open_ledger(db_path)) as db:
             if args.action == "add":
                 result = record(db, args.name, args.suite, read_map(args.file))
+            elif args.action == "snapshot":
+                result = snapshot(db, args.project or "local", args.suite)
             elif args.action == "history":
                 result = history(db, args.suite)
             else:

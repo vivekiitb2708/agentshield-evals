@@ -46,3 +46,17 @@ em.bad{background:#fff0ec}pre{white-space:pre-wrap;background:#f5f6fa;padding:12
 .pilot h2{margin-top:10px}
 .pilot p{max-width:660px;color:#d3d6ee}
 .pilot a{margin-top:8px}
+.timeline{margin-bottom:28px}.timeline select{max-width:190px}
+#trend{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px}
+#trend button{display:flex;align-items:center;flex:1 0 135px;max-width:300px;flex-direction:column;gap:5px;background:#f8f9ff}
+#trend button[aria-pressed=true]{border-color:#5145e7;background:#efefff}
+#trend .pair{display:flex;gap:4px;align-items:flex-end;height:86px}
+.pair i{display:block;width:24px;border-radius:5px 5px 0 0;background:#c54141}
+.pair i+i{background:#5145e7}
+#trend b{max-width:160px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.key{font-size:13px;color:#59607d}.key span{color:#ad3030;margin-right:8px}.key span+span{color:#5145e7}
+#brief{margin:16px 0 0;background:#e9f7f5;color:#0c514b;padding:13px 16px;border-radius:10px}
+#brief.warn{background:#fff1e8;color:#843921}
+.offers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:20px 0;color:#d3d6ee}
+.offers h3{color:white;margin-bottom:7px}
+@media(max-width:720px){.offers{grid-template-columns:1fr}.timeline label{margin-left:0}.timeline select{max-width:145px}}

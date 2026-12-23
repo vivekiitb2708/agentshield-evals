@@ -35,3 +35,9 @@ jobs:
         with:
           name: dashboard-preview
           path: dashboard.png
+      - run: python -m pip install imageio-ffmpeg
+      - run: python scripts/demo.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: policy-replay-demo
+          path: AgentShield-Demo.mp4

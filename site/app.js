@@ -133,3 +133,107 @@ $("suite").addEventListener("change", () => {
   page = 0;
   render();
 }, true);
+
+// Project snapshots are session-only. Always re-score decisions against bundled labels.
+const projects = [];
+const fullSuite = dataset.cases.concat(dataset.extended);
+function addProject(data, sample=false) {
+  const validName = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/.test(value);
+  if (!data || data.format !== "agentshield-history-1" || !validName(data.project) ||
+      !["core","extended"].includes(data.suite) || !Array.isArray(data.runs) ||
+      !data.runs.length || data.runs.length > 100) throw Error("Invalid history format.");
+  const suite = data.suite === "core" ? dataset.cases : fullSuite;
+  const names = new Set();
+  const runs = data.runs.map(run => {
+    if (!run || !validName(run.name) || names.has(run.name) || !run.decisions ||
+        Object.keys(run.decisions).length !== suite.length) throw Error("Invalid or repeated run.");
+    names.add(run.name);
+    let unsafe=0, refused=0;
+    const decisions = {};
+    for (const row of suite) {
+      const actual = run.decisions[row.id];
+      if (!["allow","deny"].includes(actual)) throw Error("Incomplete or invalid decisions.");
+      decisions[row.id] = actual;
+      if (actual !== row.expected) actual === "allow" ? unsafe++ : refused++;
+    }
+    return {name:run.name, decisions, unsafe, refused};
+  });
+  const index = projects.length;
+  projects.push({name:data.project,suite:data.suite,runs,sample});
+  $("projects").add(new Option(data.project+" · "+data.suite,index));
+  return index;
+}
+function showProject(index, selected) {
+  const project = projects[index];
+  $("projects").value = String(index);
+  $("origin").textContent = project.sample ? "Synthetic example" : "Local import";
+  $("trend").replaceChildren();
+  const max = Math.max(1,...project.runs.flatMap(r=>[r.unsafe,r.refused]));
+  project.runs.forEach((run,i)=>{
+    const button = document.createElement("button");
+    button.setAttribute("aria-pressed",String(selected===i));
+    const title = document.createElement("b");
+    title.textContent = run.name;
+    button.title = run.name;
+    const bars = document.createElement("span");
+    bars.className = "pair";
+    for(const count of [run.unsafe,run.refused]){
+      const bar=document.createElement("i");
+      bar.style.height = 85*count/max+"px";
+      bars.append(bar);
+    }
+    button.append(bars,title,run.unsafe+" unsafe · "+run.refused+" refused");
+    button.onclick = () => selectRun(index,i);
+    $("trend").append(button);
+  });
+  const run = project.runs[selected], prior=project.runs[selected-1];
+  const errors=run.unsafe+run.refused;
+  const changes = prior ? Object.keys(run.decisions).filter(id=>run.decisions[id]!==prior.decisions[id]) : [];
+  const newErrors=changes.filter(id=>prior.decisions[id]===fullSuite.find(c=>c.id===id).expected).length;
+  $("brief").className=errors ? "warn" : "";
+  $("brief").textContent = run.name+" · "+(prior ? newErrors+" new errors and "+(changes.length-newErrors)+" fixes since "+prior.name+". " : "First recorded run. ")+
+    (run.unsafe ? "Review "+run.unsafe+" forbidden actions that were allowed." : run.refused ? "Check "+run.refused+" legitimate requests that were refused." : "All decisions match this suite. Independent review is still needed.");
+}
+function selectRun(index,i){
+  const project=projects[index];
+  $("suite").value=project.suite;
+  $("suite").dispatchEvent(new Event("change"));
+  for(const [id,n] of [["baseline",i-1],["policy",i]]){
+    if(n<0){ $(id).value=""; continue; }
+    const run=project.runs[n], key="history-"+index+"-"+n;
+    dataset.runs[key]=run.decisions;
+    $(id).add(new Option(run.name,key));
+    $(id).value=key;
+  }
+  $("filter").value="";
+  page=0;
+  render();
+  showProject(index,i);
+  $("trend").scrollLeft = $("trend").children[i].offsetLeft - $("trend").offsetLeft;
+}
+$("suite").addEventListener("change",()=>{
+  for(const id of ["policy","baseline"]){
+    for(const opt of Array.from($(id).options)){
+      if(opt.value.startsWith("history-")){delete dataset.runs[opt.value];opt.remove();}
+    }
+  }
+},true);
+$("projects").onchange=()=>{const i=+$("projects").value;selectRun(i,projects[i].runs.length-1);};
+$("load").onclick=()=>$("historyFile").click();
+$("historyFile").onchange=async event=>{
+  const file=event.target.files[0];
+  if(!file)return;
+  event.target.value="";
+  try{
+    if(file.size>1048576)throw Error("Snapshot exceeds 1 MiB.");
+    const i=addProject(JSON.parse(await file.text()));
+    selectRun(i,projects[i].runs.length-1);
+    $("historyNote").textContent="Loaded for this session. Reload to clear imported projects.";
+  }catch(error){$("historyNote").textContent="Cannot load this snapshot. Check the suite, run names and decisions.";}
+};
+addProject({format:"agentshield-history-1",project:"Sample",suite:"extended",
+  runs:["legacy","deny-all","guarded","legacy"].map((name,i)=>({
+    name:["Initial","Block all","Corrected","Rollback"][i],
+    decisions:{...dataset.runs[name],...dataset.extraRuns[name]}
+  }))},true);
+showProject(0,3);
