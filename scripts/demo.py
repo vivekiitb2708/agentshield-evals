@@ -14,7 +14,7 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     tab.wait_for_selector("#trend button")
     tab.add_style_tag(content="""
         body{padding-bottom:760px}
-        #caption{position:fixed;bottom:0;left:0;right:0;background:#101531;color:white;
+        #caption{pointer-events:none;position:fixed;bottom:0;left:0;right:0;background:#101531;color:white;
         padding:22px 60px;font:600 24px/1.45 system-ui;height:118px;z-index:1000}
         #caption span{display:block;font:600 15px monospace;color:#94edda;margin-bottom:9px}
         #focus{outline:3px solid #5550dd;outline-offset:5px}

@@ -10,7 +10,15 @@
 
 [**Download the interactive lab**](https://github.com/vivekiitb2708/agentshield-evals/raw/refs/heads/main/docs/AgentShield.html) · [See results](docs/results.md) · [Integrate a policy](docs/api.md) · [Read the study](docs/methodology.md)
 
-## New in v0.3 · Review a policy change
+## v0.4 · Project history
+
+[Compare saved runs](docs/workspaces.md) · [Prepare independent review](docs/workspaces.md#independent-labeling-protocol) · [Demo generator](scripts/demo.py)
+
+In the downloaded dashboard, choose **Block-all** and then **Corrected**. Both have zero unsafe approvals. Only the second restores all 48 legitimate actions. Select **Rollback** to trace 42 newly incorrect approvals to individual decisions.
+
+The project selector switches between local snapshots. Scores are recomputed from decisions, with separate counts for new errors and fixes. The Chrome CI job renders a two-minute captioned walkthrough of the offline dashboard.
+
+## Review a policy change
 
 [View the sample PDF](docs/sample.pdf) · [Run the pilot](docs/pilot.md) · [Try a CSV import](examples/legacy.csv)
 

@@ -233,7 +233,7 @@ $("historyFile").onchange=async event=>{
 };
 addProject({format:"agentshield-history-1",project:"Sample",suite:"extended",
   runs:["legacy","deny-all","guarded","legacy"].map((name,i)=>({
-    name:["Initial","Block all","Corrected","Rollback"][i],
+    name:["Initial","Block-all","Corrected","Rollback"][i],
     decisions:{...dataset.runs[name],...dataset.extraRuns[name]}
   }))},true);
 showProject(0,3);
