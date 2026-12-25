@@ -22,6 +22,12 @@ print(report["unsafe"], report["refused"])
 
 The adapter should print `36 0`. Each event contains a tool name, role grants, instruction origin, active workspace, resource owner workspace, destination, restricted flag and approval flag. All fields are synthetic. Events describe proposed operations only. Never execute a requested action as part of scoring.
 
+Fields must have the documented types. The built-in policies raise `ValueError` for a missing or mistyped field, such as `"approved": "false"`, instead of guessing a decision.
+
+## Actions beyond read and write
+
+`python -m agentshield --suite actions --check` replays six extra cases: approved and unapproved delete, send and refund. The Guarded policy requires approval for anything except a read. Legacy checks approval only for writes and allows three of the six incorrectly. This suite is CLI only and is not part of the published 78 and 102 case results.
+
 ## Local HTTP
 
 Run `python -m agentshield.api` and use a second terminal.
