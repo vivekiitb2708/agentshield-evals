@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 (not yet released)
+## 0.5.0 (2026-12-26)
 
 Published v0.4 results, case IDs and labels are unchanged.
 
