@@ -19,6 +19,16 @@ The event holds `agent`, `tool`, `arguments` and `context`. The expected answer 
 
 A crash, a timeout (5 seconds per decision, change with `--timeout`) or any other return value is reported as an error. It never counts as a correct deny.
 
+## OPA policy
+
+```bash
+grantdiff check --cases cases.json --policy "opa:policy.rego#data.support.decision"
+```
+
+The path can be a Rego file or a folder. The rule must return `"allow"`, `"ask"` or `"deny"`. The event is available as `input`. Give the rule a default, because an undefined result is an error.
+
+Install [OPA](https://www.openpolicyagent.org/docs) separately and put it on your PATH, or set the `OPA` environment variable to its location. The adapter calls `opa eval` once per case and was tested with OPA 1.23.3. It blocks `http.send`, `net.lookup_ip_addr` and `opa.runtime`, so a policy that uses them is rejected.
+
 ## Case file
 
 ```json
