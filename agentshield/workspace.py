@@ -3,7 +3,7 @@ import json
 import re
 from pathlib import Path
 
-from . import __version__, evaluate
+from . import evaluate, fingerprint
 from .ledger import fixtures
 
 
@@ -19,8 +19,8 @@ def snapshot(db, name, suite):
     rows = fixtures(suite)
     runs = []
     for label, created, raw in db.execute(
-        "SELECT name, created, decisions FROM runs WHERE suite=? AND version IN (?,?) "
-        "ORDER BY seq DESC LIMIT 100", (suite, __version__, "0.3.0")
+        "SELECT name, created, decisions FROM runs WHERE suite=? AND labels=? "
+        "ORDER BY seq DESC LIMIT 100", (suite, fingerprint(rows))
     ):
         decisions = json.loads(raw)
         evaluate(decisions, rows)

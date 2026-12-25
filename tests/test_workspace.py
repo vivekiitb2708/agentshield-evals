@@ -35,7 +35,7 @@ class ProjectTests(unittest.TestCase):
         data = snapshot(self.db, "alpha", "core")
         self.assertEqual([r["name"] for r in data["runs"]], ["prior", "new"])
         self.assertEqual(data["runs"][0]["decisions"], self.core)
-        self.db.execute("UPDATE runs SET version='0.2.0'")
+        self.db.execute("UPDATE runs SET version='0.2.0', labels=NULL")
         with self.assertRaises(ValueError):
             snapshot(self.db, "alpha", "core")
 

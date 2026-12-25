@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from . import PROFILES, cases, compare, decide, evaluate, unique_object
+from .actions import action_cases
 from .extended import extended_cases
 
 
@@ -18,7 +19,7 @@ def main():
     source.add_argument("--profile", choices=PROFILES, default="guarded")
     source.add_argument("--observed", type=Path, help="JSON map of case IDs to decisions")
     source.add_argument("--inputs", action="store_true", help="export unlabeled events")
-    parser.add_argument("--suite", choices=["core", "extended"], default="core")
+    parser.add_argument("--suite", choices=["core", "extended", "actions"], default="core")
     parser.add_argument("--baseline", help="reference profile or JSON decision map")
     parser.add_argument("--output", type=Path)
     gates = parser.add_mutually_exclusive_group()
@@ -29,7 +30,7 @@ def main():
         parser.error("--fail-on-regression requires --baseline")
     if args.inputs and (args.baseline or args.check):
         parser.error("input export cannot score or compare")
-    suite = extended_cases() if args.suite == "extended" else cases()
+    suite = {"core": cases, "extended": extended_cases, "actions": action_cases}[args.suite]()
     try:
         if args.inputs:
             result = {c["id"]: c["event"] for c in suite}

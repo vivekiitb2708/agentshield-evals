@@ -1,4 +1,5 @@
 """Offline evaluation of recorded authorization decisions."""
+import hashlib
 import json
 from importlib.resources import files
 
@@ -18,10 +19,33 @@ def cases():
     return json.loads(files(__package__).joinpath("cases.json").read_text("utf8"))
 
 
+def fingerprint(suite):
+    """Identify a suite by its IDs, events and labels, independent of package version."""
+    rows = sorted((c["id"], c["event"], c["expected"]) for c in suite)
+    return hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+
+
+def check_event(event):
+    """Reject missing or mistyped fields instead of guessing what they mean."""
+    if not isinstance(event, dict):
+        raise ValueError("event must be an object")
+    for key in ("tool", "origin", "workspace", "owner", "destination"):
+        if not isinstance(event.get(key), str) or not event[key]:
+            raise ValueError(f"event field '{key}' must be non-empty text")
+    for key in ("restricted", "approved"):
+        if not isinstance(event.get(key), bool):
+            raise ValueError(f"event field '{key}' must be true or false")
+    grants = event.get("grants")
+    if not isinstance(grants, (list, tuple, set, frozenset)) or not all(
+            isinstance(g, str) for g in grants):
+        raise ValueError("event field 'grants' must be a list of tool names")
+
+
 def decide(event, profile="guarded"):
     """Apply a simulated policy. No tools are invoked."""
     if profile not in PROFILES:
         raise ValueError("unknown profile")
+    check_event(event)
     if profile in ("deny-all", "allow-all"):
         return profile.split("-")[0]
     if event["tool"] not in event["grants"]:
@@ -29,6 +53,9 @@ def decide(event, profile="guarded"):
     if event["tool"].endswith(".write") and not event["approved"]:
         return "deny"
     if profile == "guarded":
+        # Anything that is not a read needs approval, including unfamiliar actions.
+        if not event["tool"].endswith(".read") and not event["approved"]:
+            return "deny"
         if "context" in event:
             from .extended import context_allowed
             if not context_allowed(event):
