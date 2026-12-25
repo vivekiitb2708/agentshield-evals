@@ -12,7 +12,7 @@ On Windows PowerShell 5.1, replace the final redirection with `| Out-File -Encod
 
 The initial chart is an illustrative four-run scenario. The lab starts on the Core suite until you select a history bar. Red bars count forbidden approvals, purple bars count false refusals. The scale follows the largest error count in that project. The summary describes the selected history entry. Lab controls allow separate what-if comparisons.
 
-Named projects use separate SQLite files under `~/.agentshield/`. The original default database and explicit `--db` remain supported. Project names accept lowercase letters, digits, underscores and dashes and must begin with a letter or digit. Names organize files within one OS account. They provide no access control. The v0.3 and v0.4 labels are identical, so both versions are eligible for history, comparisons and exports.
+Named projects use separate SQLite files under `~/.agentshield/`. The original default database and explicit `--db` remain supported. Project names accept lowercase letters, digits, underscores and dashes and must begin with a letter or digit. Names organize files within one OS account. They provide no access control. Each run stores a fingerprint of the cases and labels it was scored against, so runs stay available after an upgrade while those cases are unchanged. Runs saved by v0.3 and v0.4 are fingerprinted the first time the ledger is opened.
 
 Each snapshot contains up to 100 most recent matching runs in insertion order, including plaintext run names, timestamps and decisions. Browser imports stay in memory until reload. Keep exports private, outside the public repo. The dashboard recalculates counts from the included decisions. Results depend on the supplied data.
 
