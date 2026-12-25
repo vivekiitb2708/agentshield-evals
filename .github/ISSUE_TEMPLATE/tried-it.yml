@@ -1,0 +1,39 @@
+name: I tried it on my own policy
+description: Five minutes of honest feedback. Failures and confusion are the most useful.
+title: "Tried it: "
+body:
+  - type: markdown
+    attributes:
+      value: This issue is public. Do not include customer data, secrets or private business rules.
+  - type: dropdown
+    id: policy
+    attributes:
+      label: Where do your agent's permission rules live?
+      options: [Python code, OPA or Rego, Cedar, An agent framework's settings, Another language, No written rules yet, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: time
+    attributes:
+      label: How long from install to a result on your own policy?
+      options: [Under 10 minutes, 10 to 30 minutes, Over 30 minutes, I did not get a result]
+    validations:
+      required: true
+  - type: textarea
+    id: blocked
+    attributes:
+      label: What was confusing, missing or wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: found
+    attributes:
+      label: Did it show you anything about your policy that you did not know?
+      description: '"No" is a useful answer.'
+  - type: dropdown
+    id: again
+    attributes:
+      label: Would you run it on every permission change?
+      options: ["Yes", "Maybe", "No"]
+    validations:
+      required: true

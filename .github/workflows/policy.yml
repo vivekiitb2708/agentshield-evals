@@ -1,0 +1,23 @@
+# Live example: the sample policy is checked, with a comment, when it or the tool changes.
+name: Sample policy check
+on:
+  pull_request:
+    paths: ["examples/support-bot/**", "grantdiff/**", action.yml, .github/workflows/policy.yml]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: ./
+        with:
+          cases: examples/support-bot/cases.json
+          policy: examples/support-bot/policy.py:decide
+          comment: "true"

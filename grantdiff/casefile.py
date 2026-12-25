@@ -8,6 +8,9 @@ DECISIONS = ("allow", "ask", "deny")
 CASE_FIELDS = {"id", "agent", "tool", "arguments", "context", "expected", "reason", "owner", "rule"}
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,199}")
 
+# Control codes except tab and newline, and characters that reorder displayed text.
+HIDDEN = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
+
 
 def read_document(path):
     """Read JSON, or YAML when the optional dependency is installed."""
@@ -48,6 +51,15 @@ def read_document(path):
         mark = getattr(exc, "problem_mark", None)
         where = f" line {mark.line + 1}" if mark else ""
         raise ValueError(f"{path.name}{where}: invalid YAML") from None
+
+
+
+def check_text(value, where, key):
+    """Require readable text. Hidden control codes could forge or hide report lines."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{where}: '{key}' must be non-empty text")
+    if HIDDEN.search(value):
+        raise ValueError(f"{where}: '{key}' contains hidden control characters")
 
 
 def _constant(value):
@@ -100,9 +112,8 @@ def load_cases(path, labels=True):
         else:
             required = ()
         for key in ("reason", "owner", "rule"):
-            if (key in required or key in case) and (
-                    not isinstance(case.get(key), str) or not case[key].strip()):
-                raise ValueError(f"{where}: '{key}' must be non-empty text")
+            if key in required or key in case:
+                check_text(case.get(key), where, key)
         result.append(dict(case, arguments=case.get("arguments", {}),
                            context=case.get("context", {})))
     return result

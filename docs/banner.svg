@@ -40,6 +40,6 @@
 <path d="M540 220C720 54 724 215 866 205S1030 50 1160 176"/>
 <path d="M540 221C720 49 724 222 866 210S1030 43 1160 179"/>
 </g><g font-family="DejaVu Sans,Arial,sans-serif" fill="white">
-<text x="52" y="66" font-size="15" fill="#9af1d9" letter-spacing="3">AI SECURITY   /   POLICY REPLAY</text>
-<text x="48" y="146" font-size="56" font-weight="bold" letter-spacing="-2">AgentShield Evals</text>
-<text x="52" y="207" font-size="20" fill="#d5d7f1">102 cases  ·  6 workflows  ·  2 suites</text></g></svg>
+<text x="52" y="66" font-size="15" fill="#9af1d9" letter-spacing="3">AI AGENT PERMISSIONS</text>
+<text x="48" y="146" font-size="56" font-weight="bold" letter-spacing="-2">grantdiff</text>
+<text x="52" y="207" font-size="20" fill="#d5d7f1">See what a policy change allows or blocks</text></g></svg>
