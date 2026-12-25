@@ -1,0 +1,53 @@
+# Runs only when the owner starts it from the Actions tab. See docs/release.md.
+name: Publish package
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Publish to TestPyPI first, then PyPI
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+permissions:
+  contents: read
+concurrency: publish
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ".[reports,yaml]" && python -m unittest discover -s tests
+      - run: python -m pip install build twine && pyproject-build && python -m twine check --strict dist/*
+      - name: Try the built package in a clean environment
+        run: |
+          python -m venv "$RUNNER_TEMP/clean"
+          "$RUNNER_TEMP/clean/bin/pip" install dist/*.whl
+          cp -r examples "$RUNNER_TEMP/examples" && cd "$RUNNER_TEMP"
+          clean/bin/grantdiff check --cases examples/support-bot/cases.json --policy examples/support-bot/policy.py:decide
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: dist
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    permissions:
+      id-token: write   # lets PyPI verify this workflow, so no password or token is stored
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: release
+          path: dist
+      - if: inputs.target == 'testpypi'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+      - if: inputs.target == 'pypi'
+        uses: pypa/gh-action-pypi-publish@release/v1
