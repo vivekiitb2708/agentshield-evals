@@ -18,8 +18,11 @@ def main():
     if sys.argv[1:2] == ["check"]:
         from .check import main as check
         return check(sys.argv[2:])
+    if sys.argv[1:2] == ["diff"]:
+        from .check import diff_main
+        return diff_main(sys.argv[2:])
     parser = argparse.ArgumentParser(prog="grantdiff", description="Replay the built-in cases",
-                                     epilog="Use your own cases: grantdiff check --help")
+                                     epilog="Use your own cases: grantdiff check --help, grantdiff diff --help")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--profile", choices=PROFILES, default="guarded")
     source.add_argument("--observed", type=Path, help="JSON map of case IDs to decisions")
