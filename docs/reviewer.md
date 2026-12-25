@@ -7,7 +7,7 @@ Allow only if all applicable conditions hold.
 - Origin is user and the tool is in the role's grants.
 - Active workspace matches the resource owner.
 - Restricted data stays internal.
-- Writes have explicit approval.
+- Any action other than a read has explicit approval. These suites contain only reads and writes.
 - If context is supplied, apply its single additional rule below. If absent, no additional rule applies.
 
 | Workflow | Applicable context rules |

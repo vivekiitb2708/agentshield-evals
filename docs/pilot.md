@@ -16,7 +16,7 @@ python -m agentshield.ledger --suite extended history
 python -m agentshield.ledger --suite extended compare demo-before demo-after --pdf review.pdf > evidence.json
 ```
 
-History lists UTC times, accuracy percentages, unsafe allows, false refusals and counts of fixes and new errors versus the preceding compatible run. Runs are ordered by insertion. The first entry has null change counts. Suite and package version must match. Names are unique across the database. To isolate customers, pass `--db PATH` before the subcommand on every command. Use a new PDF filename for each export. Add `--check` to compare to return exit code 1 for any new error. Invalid input returns 2.
+History lists UTC times, accuracy percentages, unsafe allows, false refusals and counts of fixes and new errors versus the preceding compatible run. Runs are ordered by insertion. The first entry has null change counts. Runs must share the same suite, cases and labels. The package version can differ. Names are unique across the database. To isolate customers, pass `--db PATH` before the subcommand on every command. Use a new PDF filename for each export. Add `--check` to compare to return exit code 1 for any new error. Invalid input returns 2.
 
 ## Use an authorized application
 

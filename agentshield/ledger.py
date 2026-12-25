@@ -7,8 +7,16 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from . import __version__, cases, compare, evaluate, unique_object
+from . import __version__, cases, compare, evaluate, fingerprint, unique_object
 from .extended import extended_cases
+
+# Data saved by these versions has no fingerprint. Both used the labels below.
+# Frozen values: do not update them when a suite changes.
+LEGACY_VERSIONS = ("0.3.0", "0.4.0")
+LEGACY_LABELS = {
+    "core": "7e701356f38346eeae80635bb6bd3ea2f2cb37eaf56b2c657ccf66f1448b1b30",
+    "extended": "1f5135ed354fe758839c42a221b38b7cc819ae20ec43f30ec6050c6669d5887f",
+}
 
 
 def read_map(path):
@@ -39,8 +47,8 @@ def record(db, name, suite, decisions):
         raise ValueError("use 1-40 letters, digits, dots, dashes or underscores")
     result = evaluate(decisions, fixtures(suite))
     with db:
-        db.execute("INSERT INTO runs(name,suite,version,decisions) VALUES(?,?,?,?)",
-                   (name, suite, __version__, json.dumps(decisions, sort_keys=True)))
+        db.execute("INSERT INTO runs(name,suite,version,labels,decisions) VALUES(?,?,?,?,?)",
+                   (name, suite, __version__, fingerprint(fixtures(suite)), json.dumps(decisions, sort_keys=True)))
     return {k: v for k, v in result.items() if k != "rows"}
 
 
@@ -49,8 +57,8 @@ def history(db, suite):
     previous = None
     runs = []
     for name, when, raw in db.execute(
-        "SELECT name,created,decisions FROM runs WHERE suite=? AND version IN (?,?) ORDER BY seq",
-        (suite, __version__, "0.3.0"),
+        "SELECT name,created,decisions FROM runs WHERE suite=? AND labels=? ORDER BY seq",
+        (suite, fingerprint(rows)),
     ):
         current = json.loads(raw)
         report = evaluate(current, rows) if previous is None else compare(previous, current, rows)
@@ -64,10 +72,10 @@ def history(db, suite):
 
 
 def retrieve(db, name, suite):
-    row = db.execute("SELECT decisions FROM runs WHERE name=? AND suite=? AND version IN (?,?)",
-                     (name, suite, __version__, "0.3.0")).fetchone()
+    row = db.execute("SELECT decisions FROM runs WHERE name=? AND suite=? AND labels=?",
+                     (name, suite, fingerprint(fixtures(suite)))).fetchone()
     if not row:
-        raise ValueError("run missing or incompatible suite/version")
+        raise ValueError("run missing or recorded against different cases")
     return json.loads(row[0])
 
 
@@ -76,8 +84,27 @@ def open_ledger(path):
     db.execute("""CREATE TABLE IF NOT EXISTS runs (
         seq INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, suite TEXT NOT NULL,
         version TEXT NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP,
-        decisions TEXT NOT NULL)""")
+        decisions TEXT NOT NULL, labels TEXT)""")
+    migrate(db)
     return db
+
+
+def migrate(db):
+    """Fingerprint runs saved by earlier versions. Existing values are never changed."""
+    def has_labels():
+        return "labels" in [row[1] for row in db.execute("PRAGMA table_info(runs)")]
+
+    pending = "labels IS NULL AND version IN (?,?)"
+    if has_labels() and not db.execute(
+            f"SELECT 1 FROM runs WHERE {pending} LIMIT 1", LEGACY_VERSIONS).fetchone():
+        return
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        if not has_labels():
+            db.execute("ALTER TABLE runs ADD COLUMN labels TEXT")
+        for suite, value in LEGACY_LABELS.items():
+            db.execute(f"UPDATE runs SET labels=? WHERE suite=? AND {pending}",
+                       (value, suite, *LEGACY_VERSIONS))
 
 
 def main():

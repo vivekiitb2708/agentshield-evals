@@ -5,8 +5,8 @@ import json
 import random
 from pathlib import Path
 
-from . import __version__, evaluate
-from .ledger import fixtures, read_map
+from . import __version__, evaluate, fingerprint
+from .ledger import LEGACY_LABELS, LEGACY_VERSIONS, fixtures, read_map
 
 
 def prepare(folder, suite):
@@ -26,13 +26,18 @@ def prepare(folder, suite):
             writer.writerow([token, ""])
     (folder/"reviewer"/"events.json").write_text(json.dumps(events, indent=2), encoding="utf8")
     (folder/"private.json").write_text(json.dumps(
-        dict(version=__version__, suite=suite, key=key), indent=2), encoding="utf8")
+        dict(version=__version__, suite=suite, labels=fingerprint(rows), key=key), indent=2), encoding="utf8")
 
 
 def score(folder, path):
     meta = json.loads((folder/"private.json").read_text(encoding="utf8"))
-    if meta["version"] != __version__ or meta["suite"] not in ("core", "extended"):
+    if meta["suite"] not in ("core", "extended"):
         raise ValueError("incompatible worksheet")
+    labels = meta.get("labels")
+    if labels is None and meta["version"] in LEGACY_VERSIONS:
+        labels = LEGACY_LABELS[meta["suite"]]
+    if labels != fingerprint(fixtures(meta["suite"])):
+        raise ValueError("worksheet was prepared from different cases")
     key = meta["key"]
     answers = read_map(path)
     if not isinstance(answers, dict) or set(answers) != set(key):
