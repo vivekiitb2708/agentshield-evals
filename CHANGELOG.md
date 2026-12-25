@@ -17,4 +17,7 @@ Published v0.4 results, case IDs and labels are unchanged.
 ### Added
 
 - `grantdiff check`: score your own case file against your own Python policy, with allow, ask and deny decisions. See [docs/cases.md](docs/cases.md).
+- `grantdiff check --baseline`: fail only on mistakes the earlier policy did not make.
+- `grantdiff check --waivers`: accept a named exception until a date.
+- `grantdiff diff`: list decisions that became more permissive or more restrictive, with no expected answers needed.
 - `--suite actions`: six cases covering approved and unapproved delete, send and refund.
