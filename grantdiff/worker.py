@@ -7,6 +7,9 @@ import traceback
 from pathlib import Path
 
 
+ANSWERS = ("allow", "ask", "deny")
+
+
 def failure(exc, path):
     """Name the error and line only. Messages can contain argument values."""
     lines = [f.lineno for f in traceback.extract_tb(exc.__traceback__)
@@ -45,8 +48,9 @@ def main():
         except BaseException as exc:
             reply(error="policy raised " + failure(exc, path))
             continue
-        if isinstance(decision, str) and decision in ("allow", "ask", "deny"):
-            reply(decision=str(decision))
+        if isinstance(decision, str) and decision in ANSWERS:
+            # str() on a text enum gives its name, so send our own copy of the value.
+            reply(decision=ANSWERS[ANSWERS.index(decision)])
         else:
             reply(error=f"policy returned {type(decision).__name__}, not allow, ask or deny")
 

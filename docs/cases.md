@@ -1,5 +1,7 @@
 # Test your own policy
 
+Start with `grantdiff init`, which writes a small working example. Then run:
+
 ```bash
 grantdiff check --cases cases.json --policy policy.py:decide
 ```
@@ -18,6 +20,8 @@ def decide(event):
 The event holds `agent`, `tool`, `arguments` and `context`. The expected answer is never passed in. Your function runs in a separate Python process with your normal permissions, so it must only decide. **Never perform the action inside it.** This is not a sandbox: check only policies you trust.
 
 A crash, a timeout (5 seconds per decision, change with `--timeout`) or any other return value is reported as an error. It never counts as a correct deny.
+
+Each case is asked once, in file order. If your policy keeps state or calls something unpredictable, one run may not show every answer it can give.
 
 ## OPA policy
 
