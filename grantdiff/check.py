@@ -99,6 +99,10 @@ def status(item):
     return {None: "", True: "new", False: "existing"}[item["new"]]
 
 
+def one_line(text):
+    return " ".join(text.split())
+
+
 def as_text(report):
     lines = [f"{report['counts']['correct']} of {report['total']} decisions correct"]
     lines += [f"  {n} {kind}" for kind, n in report["counts"].items() if n and kind != "correct"]
@@ -107,10 +111,11 @@ def as_text(report):
         mark = f"  [{status(f)}]" if status(f) else ""
         lines += ["", f"{f['kind'].upper()}  {f['id']}  ({f['tool']}){mark}",
                   f"  expected {f['expected']}, policy said {f['new_decision'] or 'nothing'}{old}",
-                  f"  {f['explanation']}", f"  Case reason: {f['reason']}"]
+                  f"  {f['explanation']}", f"  Case reason: {one_line(f['reason'])}"]
         if f["waiver"]:
-            lines.append(f"  Waiver by {f['waiver']['approved_by']}: {f['waiver']['reason']}")
-        lines.append(f"  Next: {f['next_step']} Owner: {f['owner']}")
+            lines.append(f"  Waiver by {one_line(f['waiver']['approved_by'])}: "
+                         f"{one_line(f['waiver']['reason'])}")
+        lines.append(f"  Next: {f['next_step']} Owner: {one_line(f['owner'])}")
     if report["baseline_errors"]:
         lines += ["", "Baseline gave no decision for: " + ", ".join(report["baseline_errors"])]
     if report["unused_waivers"]:

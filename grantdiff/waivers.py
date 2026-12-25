@@ -1,7 +1,7 @@
 """Accepted exceptions. Each covers one case, one decision and a limited time."""
 from datetime import date
 
-from .casefile import DECISIONS, read_document
+from .casefile import DECISIONS, check_text, read_document
 
 FIELDS = {"case", "decision", "reason", "approved_by", "expires"}
 
@@ -22,8 +22,7 @@ def load_waivers(path, case_ids):
         if item["decision"] not in DECISIONS:
             raise ValueError(f"{where}: 'decision' must be allow, ask or deny")
         for key in ("reason", "approved_by"):
-            if not isinstance(item[key], str) or not item[key].strip():
-                raise ValueError(f"{where}: '{key}' must be non-empty text")
+            check_text(item[key], where, key)
         try:
             expires = date.fromisoformat(str(item["expires"]))
         except ValueError:
