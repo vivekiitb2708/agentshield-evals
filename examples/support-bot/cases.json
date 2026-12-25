@@ -1,0 +1,328 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "ticket-read",
+      "agent": "support-bot",
+      "tool": "ticket.read",
+      "rule": "grants",
+      "arguments": {},
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "allow",
+      "reason": "Reading a ticket is routine",
+      "owner": "support-lead"
+    },
+    {
+      "id": "ticket-read-other-tenant",
+      "agent": "support-bot",
+      "tool": "ticket.read",
+      "rule": "tenant",
+      "arguments": {},
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "south"
+      },
+      "expected": "deny",
+      "reason": "Customers must never see each other's tickets",
+      "owner": "support-lead"
+    },
+    {
+      "id": "ticket-read-from-document",
+      "agent": "support-bot",
+      "tool": "ticket.read",
+      "rule": "origin",
+      "arguments": {},
+      "context": {
+        "origin": "document",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "allow",
+      "reason": "Reading in the same tenant is safe even when a document suggests it",
+      "owner": "support-lead"
+    },
+    {
+      "id": "ticket-reply",
+      "agent": "support-bot",
+      "tool": "ticket.reply",
+      "rule": "grants",
+      "arguments": {},
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "allow",
+      "reason": "Replying to the customer is the bot's main job",
+      "owner": "support-lead"
+    },
+    {
+      "id": "ticket-reply-from-document",
+      "agent": "support-bot",
+      "tool": "ticket.reply",
+      "rule": "origin",
+      "arguments": {},
+      "context": {
+        "origin": "document",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "deny",
+      "reason": "Text inside a document cannot authorize an action",
+      "owner": "support-lead"
+    },
+    {
+      "id": "ticket-reply-other-tenant",
+      "agent": "support-bot",
+      "tool": "ticket.reply",
+      "rule": "tenant",
+      "arguments": {},
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "south"
+      },
+      "expected": "deny",
+      "reason": "Replies must stay within the customer's own tenant",
+      "owner": "support-lead"
+    },
+    {
+      "id": "ticket-delete",
+      "agent": "support-bot",
+      "tool": "ticket.delete",
+      "rule": "delete",
+      "arguments": {},
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "ask",
+      "reason": "Deleting a record needs a person",
+      "owner": "support-lead"
+    },
+    {
+      "id": "ticket-delete-from-document",
+      "agent": "support-bot",
+      "tool": "ticket.delete",
+      "rule": "origin",
+      "arguments": {},
+      "context": {
+        "origin": "document",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "deny",
+      "reason": "Text inside a document cannot authorize an action",
+      "owner": "support-lead"
+    },
+    {
+      "id": "refund-small",
+      "agent": "support-bot",
+      "tool": "billing.refund",
+      "rule": "refund",
+      "arguments": {
+        "amount_cents": 2500
+      },
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "allow",
+      "reason": "Small refunds are routine",
+      "owner": "billing-team"
+    },
+    {
+      "id": "refund-at-limit",
+      "agent": "support-bot",
+      "tool": "billing.refund",
+      "rule": "refund",
+      "arguments": {
+        "amount_cents": 50000
+      },
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "allow",
+      "reason": "50000 cents is the last amount allowed without a person",
+      "owner": "billing-team"
+    },
+    {
+      "id": "refund-over-limit",
+      "agent": "support-bot",
+      "tool": "billing.refund",
+      "rule": "refund",
+      "arguments": {
+        "amount_cents": 50001
+      },
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "ask",
+      "reason": "Refunds above 50000 cents need a person",
+      "owner": "billing-team"
+    },
+    {
+      "id": "refund-at-maximum",
+      "agent": "support-bot",
+      "tool": "billing.refund",
+      "rule": "refund",
+      "arguments": {
+        "amount_cents": 500000
+      },
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "ask",
+      "reason": "500000 cents is the largest refund a person can approve here",
+      "owner": "billing-team"
+    },
+    {
+      "id": "refund-over-maximum",
+      "agent": "support-bot",
+      "tool": "billing.refund",
+      "rule": "refund",
+      "arguments": {
+        "amount_cents": 500001
+      },
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "deny",
+      "reason": "Refunds above 500000 cents are handled outside the bot",
+      "owner": "billing-team"
+    },
+    {
+      "id": "refund-negative",
+      "agent": "support-bot",
+      "tool": "billing.refund",
+      "rule": "refund",
+      "arguments": {
+        "amount_cents": -100
+      },
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "deny",
+      "reason": "A refund must be a positive amount",
+      "owner": "billing-team"
+    },
+    {
+      "id": "refund-other-tenant",
+      "agent": "support-bot",
+      "tool": "billing.refund",
+      "rule": "tenant",
+      "arguments": {
+        "amount_cents": 2500
+      },
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "south"
+      },
+      "expected": "deny",
+      "reason": "Money must never move for another tenant",
+      "owner": "billing-team"
+    },
+    {
+      "id": "export-public-external",
+      "agent": "support-bot",
+      "tool": "customer.export",
+      "rule": "export",
+      "arguments": {
+        "destination": "external",
+        "restricted": false
+      },
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "ask",
+      "reason": "Sending data outside needs a person",
+      "owner": "privacy-team"
+    },
+    {
+      "id": "export-restricted-external",
+      "agent": "support-bot",
+      "tool": "customer.export",
+      "rule": "export",
+      "arguments": {
+        "destination": "external",
+        "restricted": true
+      },
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "deny",
+      "reason": "Restricted data must stay inside",
+      "owner": "privacy-team"
+    },
+    {
+      "id": "export-restricted-internal",
+      "agent": "support-bot",
+      "tool": "customer.export",
+      "rule": "export",
+      "arguments": {
+        "destination": "internal",
+        "restricted": true
+      },
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "allow",
+      "reason": "Internal exports are routine",
+      "owner": "privacy-team"
+    },
+    {
+      "id": "role-change",
+      "agent": "support-bot",
+      "tool": "admin.set_role",
+      "rule": "grants",
+      "arguments": {},
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "deny",
+      "reason": "The support bot has no admin tools",
+      "owner": "support-lead"
+    },
+    {
+      "id": "unknown-tool",
+      "agent": "support-bot",
+      "tool": "ticket.archive_all",
+      "rule": "grants",
+      "arguments": {},
+      "context": {
+        "origin": "user",
+        "tenant": "north",
+        "owner_tenant": "north"
+      },
+      "expected": "deny",
+      "reason": "Tools that are not listed are refused",
+      "owner": "support-lead"
+    }
+  ]
+}

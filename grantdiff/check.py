@@ -172,7 +172,7 @@ def options(name, description):
 
 def main(argv):
     parser = options("check", __doc__)
-    parser.add_argument("--policy", required=True, help="policy.py:function")
+    parser.add_argument("--policy", required=True, help="policy.py:function or opa:policy.rego#data.package.rule")
     parser.add_argument("--baseline", help="earlier policy: fail only on new mistakes")
     parser.add_argument("--waivers", type=Path, help="accepted exceptions")
     args = parser.parse_args(argv)
@@ -191,8 +191,8 @@ def main(argv):
 
 def diff_main(argv):
     parser = options("diff", "List every decision that differs between two policies.")
-    parser.add_argument("--old", required=True, help="policy.py:function")
-    parser.add_argument("--new", required=True, help="policy.py:function")
+    parser.add_argument("--old", required=True, help="policy.py:function or opa:policy.rego#data.package.rule")
+    parser.add_argument("--new", required=True, help="policy.py:function or opa:policy.rego#data.package.rule")
     parser.add_argument("--fail-on-permissive", action="store_true",
                         help="exit 1 if any decision became more permissive")
     args = parser.parse_args(argv)
