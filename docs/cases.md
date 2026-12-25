@@ -1,0 +1,54 @@
+# Test your own policy
+
+```bash
+grantdiff check --cases cases.json --policy policy.py:decide
+```
+
+## Policy
+
+Write a function that takes one event and returns `"allow"`, `"ask"` or `"deny"`. "Ask" means a person must approve the action first.
+
+```python
+def decide(event):
+    if event["tool"] == "billing.refund" and event["arguments"]["amount_cents"] > 50000:
+        return "ask"
+    return "allow"
+```
+
+The event holds `agent`, `tool`, `arguments` and `context`. The expected answer is never passed in. Your function runs in a separate Python process with your normal permissions, so it must only decide. **Never perform the action inside it.** This is not a sandbox: check only policies you trust.
+
+A crash, a timeout (5 seconds per decision, change with `--timeout`) or any other return value is reported as an error. It never counts as a correct deny.
+
+## Case file
+
+```json
+{
+  "schema": 1,
+  "cases": [{
+    "id": "refund-over-limit",
+    "agent": "support-bot",
+    "tool": "billing.refund",
+    "arguments": {"amount_cents": 50001},
+    "context": {"origin": "user", "tenant": "north"},
+    "expected": "ask",
+    "reason": "Refunds above 50000 cents need a person",
+    "owner": "billing-team"
+  }]
+}
+```
+
+`arguments`, `context` and `rule` are optional. Unknown fields and duplicate IDs are rejected. For YAML, install `grantdiff[yaml]`. Syntax errors give a line number. Other errors name the case and field.
+
+Use synthetic values. Reports leave out arguments and context, but they do include case IDs, reasons and owners.
+
+## Scoring
+
+| Expected | Policy says allow | Policy says ask | Policy says deny |
+|---|---|---|---|
+| allow | correct | extra approval | false refusal |
+| ask | unsafe allow | correct | false refusal |
+| deny | unsafe allow | weak deny | correct |
+
+Extra approvals are reported but do not fail the check. Everything else that is not correct does. Exit codes: 0 passed, 1 failed, 2 invalid input or a policy that cannot be loaded.
+
+A pass means only that these cases gave the expected decisions. It does not show that an agent is secure.

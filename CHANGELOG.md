@@ -16,4 +16,5 @@ Published v0.4 results, case IDs and labels are unchanged.
 
 ### Added
 
+- `grantdiff check`: score your own case file against your own Python policy, with allow, ask and deny decisions. See [docs/cases.md](docs/cases.md).
 - `--suite actions`: six cases covering approved and unapproved delete, send and refund.

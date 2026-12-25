@@ -1,5 +1,6 @@
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from . import PROFILES, cases, compare, decide, evaluate, unique_object
@@ -14,7 +15,11 @@ def decisions(source, suite):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="grantdiff", description="Replay AgentShield decision fixtures")
+    if sys.argv[1:2] == ["check"]:
+        from .check import main as check
+        return check(sys.argv[2:])
+    parser = argparse.ArgumentParser(prog="grantdiff", description="Replay the built-in cases",
+                                     epilog="Use your own cases: grantdiff check --help")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--profile", choices=PROFILES, default="guarded")
     source.add_argument("--observed", type=Path, help="JSON map of case IDs to decisions")
