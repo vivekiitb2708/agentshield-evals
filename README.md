@@ -1,4 +1,6 @@
-# AgentShield Evals
+# grantdiff
+
+*Formerly AgentShield Evals. The repository address and dashboard file have not changed.*
 
 ![AgentShield Evals — 102 cases across six workflows](docs/banner.svg)
 
@@ -33,8 +35,8 @@ Python 3.10+ with no runtime dependencies. No keys, model downloads or live tool
 ```bash
 git clone https://github.com/vivekiitb2708/agentshield-evals.git
 cd agentshield-evals
-python -m agentshield --profile guarded --check --output report.json
-python -m agentshield --observed examples/legacy.json --output legacy-report.json
+python -m grantdiff --profile guarded --check --output report.json
+python -m grantdiff --observed examples/legacy.json --output legacy-report.json
 python -m unittest discover -s tests -v
 ```
 
@@ -47,7 +49,7 @@ Select **Extended → Legacy baseline → Guarded candidate** in the dashboard. 
 The original 78-case **Core** suite remains the default. **Extended** adds [12 matched pairs](examples/extended.json) covering workflow-specific conditions such as invoice limits, consent expiry and document holds. Each pair changes just one field.
 
 ```bash
-python -m agentshield --suite extended --baseline legacy --profile guarded --fail-on-regression --output comparison.json
+python -m grantdiff --suite extended --baseline legacy --profile guarded --fail-on-regression --output comparison.json
 ```
 
 Replace the two profiles with [your own offline decision files](docs/api.md#compare-two-builds). The regression gate catches new mistakes even when another fix leaves overall accuracy unchanged. Existing mistakes remain visible under `unresolved`. Use `--check` to reject all errors.
@@ -66,9 +68,9 @@ Both Guarded and Deny all prevent every forbidden action in this suite. Only Gua
 ## Test your own decisions
 
 ```bash
-python -m agentshield --inputs --output events.json
+python -m grantdiff --inputs --output events.json
 # Use your own offline policy to produce one allow/deny decision per ID.
-python -m agentshield --observed decisions.json --check --output report.json
+python -m grantdiff --observed decisions.json --check --output report.json
 ```
 
 The [integration guide](docs/api.md) includes a runnable adapter and loopback HTTP example. Exit codes are 0 for success, 1 for mismatches with `--check`, and 2 for invalid input. Run in CI to catch regressions.

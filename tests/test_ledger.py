@@ -4,10 +4,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agentshield import compare
-from agentshield.extended import extended_cases
-from agentshield.ledger import history, open_ledger, read_map, record, retrieve
-from agentshield.report import export
+from grantdiff import compare
+from grantdiff.extended import extended_cases
+from grantdiff.ledger import history, open_ledger, read_map, record, retrieve
+from grantdiff.report import export
 
 
 class LedgerTests(unittest.TestCase):

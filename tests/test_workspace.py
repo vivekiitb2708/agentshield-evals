@@ -2,8 +2,8 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from agentshield.ledger import open_ledger, record, read_map, history, retrieve
-from agentshield.workspace import project_path, snapshot
+from grantdiff.ledger import open_ledger, record, read_map, history, retrieve
+from grantdiff.workspace import project_path, snapshot
 
 
 class ProjectTests(unittest.TestCase):

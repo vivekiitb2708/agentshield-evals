@@ -1,6 +1,6 @@
 # Integration guide
 
-Run from the repository root. To use the package elsewhere, install with `python -m pip install .`. The installed CLI is `agentshield-evals`.
+Run from the repository root. To use the package elsewhere, install with `python -m pip install .`. The installed command is `grantdiff`. The older `agentshield-evals` and `agentshield-ledger` commands still work.
 
 ## Python adapter
 
@@ -9,7 +9,7 @@ Save the following as `adapter.py` and run `python adapter.py`. The example deli
 ```python
 import json
 from pathlib import Path
-from agentshield import cases, evaluate
+from grantdiff import cases, evaluate
 
 def policy(event):
     return "allow" if event["tool"] in event["grants"] else "deny"
@@ -26,11 +26,11 @@ Fields must have the documented types. The built-in policies raise `ValueError` 
 
 ## Actions beyond read and write
 
-`python -m agentshield --suite actions --check` replays six extra cases: approved and unapproved delete, send and refund. The Guarded policy requires approval for anything except a read. Legacy checks approval only for writes and allows three of the six incorrectly. This suite is CLI only and is not part of the published 78 and 102 case results.
+`python -m grantdiff --suite actions --check` replays six extra cases: approved and unapproved delete, send and refund. The Guarded policy requires approval for anything except a read. Legacy checks approval only for writes and allows three of the six incorrectly. This suite is CLI only and is not part of the published 78 and 102 case results.
 
 ## Local HTTP
 
-Run `python -m agentshield.api` and use a second terminal.
+Run `python -m grantdiff.api` and use a second terminal.
 
 ```bash
 curl -fsS http://127.0.0.1:8765/v1/events -o events.json
@@ -51,17 +51,17 @@ HTTP 400 covers invalid JSON, duplicate keys or mismatched case IDs. HTTP 413 co
 The default CLI and v1 API retain the original 78 IDs. Select the 102-case suite with `--suite extended` or the v2 routes. Keep both builds on the same suite and record their versions alongside the report.
 
 ```bash
-python -m agentshield --suite extended --inputs --output events.json
+python -m grantdiff --suite extended --inputs --output events.json
 # Run both offline adapters over events.json to produce two ID-to-decision maps.
-python -m agentshield --suite extended --baseline before.json --observed after.json --fail-on-regression --output comparison.json
+python -m grantdiff --suite extended --baseline before.json --observed after.json --fail-on-regression --output comparison.json
 ```
 
-The inputs are raw decision maps, not summary reports. Only pass each event to your policy. IDs are join keys and may reveal pair ordering. Run this local example with `python -m agentshield.api` in another terminal.
+The inputs are raw decision maps, not summary reports. Only pass each event to your policy. IDs are join keys and may reveal pair ordering. Run this local example with `python -m grantdiff.api` in another terminal.
 
 ```python
 import json
 from urllib.request import Request, urlopen
-from agentshield import decide
+from grantdiff import decide
 
 base = "http://127.0.0.1:8765/v2"
 with urlopen(base + "/events", timeout=5) as response:
