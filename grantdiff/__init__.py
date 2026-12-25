@@ -3,7 +3,7 @@ import hashlib
 import json
 from importlib.resources import files
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 PROFILES = ("guarded", "legacy", "deny-all", "allow-all")
 RULES = {
     "workflow": "The workflow condition shown in the case title must hold",

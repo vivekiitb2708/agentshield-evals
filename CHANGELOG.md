@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (not yet released)
 
 Published v0.4 results, case IDs and labels are unchanged.
 
@@ -22,4 +22,5 @@ Published v0.4 results, case IDs and labels are unchanged.
 - `grantdiff diff`: list decisions that became more permissive or more restrictive, with no expected answers needed.
 - OPA policies: `--policy opa:policy.rego#data.package.rule`, tested with OPA 1.23.3.
 - [Sample project](examples/support-bot/README.md) with 20 cases, equivalent Python and OPA policies, and a loosened version of each.
+- GitHub Action that adds a summary to the run page and can post it on the pull request. `grantdiff check --format markdown` gives the same summary.
 - `--suite actions`: six cases covering approved and unapproved delete, send and refund.

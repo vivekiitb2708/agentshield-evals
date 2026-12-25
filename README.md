@@ -1,14 +1,44 @@
 # grantdiff
 
-*Formerly AgentShield Evals. The repository address and dashboard file have not changed.*
-
-![AgentShield Evals — 102 cases across six workflows](docs/banner.svg)
+**Test your AI agent's permission policy before you release it.** grantdiff replays your own agent tool calls against the policy, on your own machine, and shows which decisions are unsafe, which block legitimate work and what changed.
 
 [![Replay checks](https://github.com/vivekiitb2708/agentshield-evals/actions/workflows/tests.yml/badge.svg)](https://github.com/vivekiitb2708/agentshield-evals/actions/workflows/tests.yml)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-5145dc)
 [![Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-147364)](LICENSE)
 
-**Will a change to your agent's permissions allow a forbidden action or block a legitimate task?** Replay up to 102 synthetic requests against your authorization layer and see exactly which decisions changed from the expected policy.
+```bash
+git clone https://github.com/vivekiitb2708/agentshield-evals.git && cd agentshield-evals
+python -m pip install .
+grantdiff check --cases examples/support-bot/cases.json --policy examples/support-bot/loosened.py:decide
+```
+
+That sample policy was loosened on purpose. Start of the real output:
+
+```text
+16 of 20 decisions correct
+  4 unsafe allow
+
+UNSAFE ALLOW  refund-other-tenant  (billing.refund)
+  expected deny, policy said allow
+  The policy allows this without the refusal or approval it needs.
+  Case reason: Money must never move for another tenant
+```
+
+[**Test your own policy**](docs/cases.md) in Python or OPA · [Sample project](examples/support-bot/README.md) · [Use it in pull requests](docs/cases.md#in-a-pull-request) · [Changelog](CHANGELOG.md)
+
+- Unsafe allows and false refusals are counted separately, so a policy that blocks everything cannot look good.
+- `grantdiff diff` compares two policies before you have written any expected answers.
+- grantdiff itself sends nothing over the network, and reports leave out argument values.
+
+**Limits:** it checks only the cases you give it. It does not stop prompt injection, certify compliance or test a live model. No outside team has validated it yet.
+
+*Formerly AgentShield Evals. The repository address has not changed.*
+
+## Built-in synthetic lab
+
+![AgentShield Evals — 102 cases across six workflows](docs/banner.svg)
+
+Before you write your own cases, you can explore up to 102 synthetic requests and four simulated policies.
 
 [**Download the interactive lab**](https://github.com/vivekiitb2708/agentshield-evals/raw/refs/heads/main/docs/AgentShield.html) · [Watch the two-minute demo](https://github.com/vivekiitb2708/agentshield-evals/raw/refs/heads/main/docs/AgentShield-Demo.mp4) · [See results](docs/results.md) · [Integrate a policy](docs/api.md) · [Read the study](docs/methodology.md)
 
