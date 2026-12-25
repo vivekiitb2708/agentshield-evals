@@ -14,7 +14,7 @@ def decisions(source, suite):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Replay AgentShield decision fixtures")
+    parser = argparse.ArgumentParser(prog="grantdiff", description="Replay AgentShield decision fixtures")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--profile", choices=PROFILES, default="guarded")
     source.add_argument("--observed", type=Path, help="JSON map of case IDs to decisions")
