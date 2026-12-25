@@ -7,8 +7,8 @@ import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-from agentshield import cases, evaluate, simulate, unique_object
-from agentshield.api import Handler
+from grantdiff import cases, evaluate, simulate, unique_object
+from grantdiff.api import Handler
 
 
 class ReplayTests(unittest.TestCase):
@@ -47,7 +47,7 @@ class ReplayTests(unittest.TestCase):
     def test_cli_exit_codes(self):
         for args, code in [([], 0), (["--observed", "examples/legacy.json"], 1),
                            (["--profile", "missing"], 2)]:
-            proc = subprocess.run([sys.executable, "-m", "agentshield", "--check", *args],
+            proc = subprocess.run([sys.executable, "-m", "grantdiff", "--check", *args],
                                   capture_output=True)
             self.assertEqual(proc.returncode, code)
 
@@ -90,8 +90,8 @@ class LocalApiTests(unittest.TestCase):
         self.assertEqual(self.request("POST", "/v1/evaluate", data), (200, simulate("legacy")))
 
     def test_extended_api(self):
-        from agentshield.extended import extended_cases
-        from agentshield import decide
+        from grantdiff.extended import extended_cases
+        from grantdiff import decide
 
         code, events = self.request("GET", "/v2/events")
         self.assertEqual((code, len(events)), (200, 102))

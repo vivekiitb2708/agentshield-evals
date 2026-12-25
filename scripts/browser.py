@@ -5,7 +5,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from agentshield import PROFILES, simulate
+from grantdiff import PROFILES, simulate
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=shutil.which("google-chrome"))
@@ -37,8 +37,8 @@ with sync_playwright() as playwright:
     with tab.expect_download() as download:
         tab.click("#download")
     result = json.loads(download.value.path().read_text(encoding="utf8"))
-    from agentshield import compare
-    from agentshield.extended import extended_cases
+    from grantdiff import compare
+    from grantdiff.extended import extended_cases
     suite = extended_cases()
 
     def mapping(name):

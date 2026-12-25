@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agentshield-evals"
+name = "grantdiff"
 version = "0.4.0"
 description = "Offline policy decision replay for AI agent workflows"
 requires-python = ">=3.10"
@@ -12,14 +12,16 @@ readme = "README.md"
 dependencies = []
 
 [project.scripts]
-agentshield-ledger = "agentshield.ledger:main"
-agentshield-evals = "agentshield.__main__:main"
+grantdiff = "grantdiff.__main__:main"
+grantdiff-ledger = "grantdiff.ledger:main"
+agentshield-evals = "grantdiff.__main__:main"
+agentshield-ledger = "grantdiff.ledger:main"
 
 [tool.setuptools]
-packages = ["agentshield"]
+packages = ["grantdiff"]
 
 [tool.setuptools.package-data]
-agentshield = ["cases.json"]
+grantdiff = ["cases.json"]
 
 [project.optional-dependencies]
 reports = ["reportlab>=4.2,<5"]

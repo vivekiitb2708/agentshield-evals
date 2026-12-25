@@ -2,8 +2,8 @@ import subprocess
 import sys
 import unittest
 
-from agentshield import cases, compare, decide, simulate
-from agentshield.extended import extended_cases
+from grantdiff import cases, compare, decide, simulate
+from grantdiff.extended import extended_cases
 
 
 class ComparisonTests(unittest.TestCase):
@@ -50,6 +50,6 @@ class ComparisonTests(unittest.TestCase):
     def test_cli_gate(self):
         for baseline, candidate, code in [("legacy", "guarded", 0), ("legacy", "legacy", 0),
                                           ("guarded", "legacy", 1)]:
-            cmd = [sys.executable, "-m", "agentshield", "--suite", "extended",
+            cmd = [sys.executable, "-m", "grantdiff", "--suite", "extended",
                    "--baseline", baseline, "--profile", candidate, "--fail-on-regression"]
             self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, code)

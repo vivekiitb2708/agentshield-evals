@@ -7,13 +7,13 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from agentshield import PROFILES, cases, decide, fingerprint, simulate
-from agentshield.actions import action_cases
-from agentshield.extended import extended_cases
-from agentshield.ledger import (LEGACY_LABELS, fixtures, history, open_ledger, read_map,
+from grantdiff import PROFILES, cases, decide, fingerprint, simulate
+from grantdiff.actions import action_cases
+from grantdiff.extended import extended_cases
+from grantdiff.ledger import (LEGACY_LABELS, fixtures, history, open_ledger, read_map,
                                 record, retrieve)
-from agentshield.review import prepare, score
-from agentshield.workspace import snapshot
+from grantdiff.review import prepare, score
+from grantdiff.workspace import snapshot
 
 OLD_SCHEMA = """CREATE TABLE runs (
     seq INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, suite TEXT NOT NULL,
@@ -47,7 +47,7 @@ class UpgradeTests(unittest.TestCase):
                         (name, "extended", version, json.dumps(self.runs)))
         old.commit()
         old.close()
-        with mock.patch("agentshield.ledger.__version__", "9.0.0"):
+        with mock.patch("grantdiff.ledger.__version__", "9.0.0"):
             db = self.open()
             record(db, "v9", "extended", self.runs)
             self.assertEqual([r["name"] for r in history(db, "extended")], ["v3", "v4", "v9"])
@@ -72,7 +72,7 @@ class UpgradeTests(unittest.TestCase):
         record(db, "a", "extended", self.runs)
         changed = extended_cases()
         changed[0]["expected"] = "deny"
-        with mock.patch("agentshield.ledger.extended_cases", return_value=changed):
+        with mock.patch("grantdiff.ledger.extended_cases", return_value=changed):
             self.assertEqual(history(db, "extended"), [])
 
     def test_worksheet_survives_upgrade(self):
@@ -83,7 +83,7 @@ class UpgradeTests(unittest.TestCase):
         expected = {c["id"]: c["expected"] for c in fixtures("core")}
         returned = self.base / "returned.json"
         returned.write_text(json.dumps({t: expected[c] for t, c in meta["key"].items()}))
-        with mock.patch("agentshield.review.__version__", "9.0.0"):
+        with mock.patch("grantdiff.review.__version__", "9.0.0"):
             self.assertEqual(score(folder, returned)["agreed"], 78)
             meta["version"] = "0.4.0"
             del meta["labels"]
@@ -127,6 +127,6 @@ class ActionTests(unittest.TestCase):
 
     def test_cli(self):
         for profile, code in (("guarded", 0), ("legacy", 1)):
-            proc = subprocess.run([sys.executable, "-m", "agentshield", "--suite", "actions",
+            proc = subprocess.run([sys.executable, "-m", "grantdiff", "--suite", "actions",
                                    "--profile", profile, "--check"], capture_output=True)
             self.assertEqual(proc.returncode, code)
