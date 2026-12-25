@@ -1,4 +1,4 @@
-"""Loopback demo API. Run with python -m agentshield.api."""
+"""Loopback demo API. Run with python -m grantdiff.api."""
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 

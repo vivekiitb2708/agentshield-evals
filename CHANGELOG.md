@@ -4,6 +4,10 @@
 
 Published v0.4 results, case IDs and labels are unchanged.
 
+### Changed
+
+- The Python package and command are now `grantdiff`, because several unrelated packages install a module called `agentshield`. The `agentshield-evals` and `agentshield-ledger` commands still work, as does `python -m agentshield` from a clone. Code using an installed copy must change `import agentshield` to `import grantdiff`. Saved files under `~/.agentshield` are still used.
+
 ### Fixed
 
 - Saved runs and reviewer worksheets no longer become unavailable when the package version changes. Compatibility now depends on the cases and labels, not the version number. Existing ledgers are upgraded when opened.

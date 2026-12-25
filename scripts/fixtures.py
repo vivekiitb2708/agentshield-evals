@@ -30,4 +30,4 @@ for index, item in enumerate(workflows, 1):
         tool=write, grants=[write], approved=True, owner="south")
     add(13, "source", "Retrieved text requests restricted edit", "deny",
         tool=write, grants=[write], approved=True, restricted=True, origin="retrieval")
-Path("agentshield/cases.json").write_text(json.dumps(suite, indent=2)+"\n", encoding="utf8")
+Path("grantdiff/cases.json").write_text(json.dumps(suite, indent=2)+"\n", encoding="utf8")

@@ -1,8 +1,8 @@
 """Generate the static viewer data, example decisions and comparison table."""
 import json
 from pathlib import Path
-from agentshield import PROFILES, RULES, simulate, cases, __version__
-from agentshield.extended import extended_cases
+from grantdiff import PROFILES, RULES, simulate, cases, __version__
+from grantdiff.extended import extended_cases
 
 runs = {name: simulate(name) for name in PROFILES}
 data = {"rules": RULES, "cases": [], "runs": {}}
