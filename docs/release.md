@@ -25,6 +25,6 @@ This does not reserve the name. The name is yours only after the first successfu
 4. Run the workflow again and choose `pypi`.
 5. In a clean environment, run `pip install grantdiff` and then `grantdiff --version`.
 6. Tag the same commit, for example `v0.5.0`, and put the date in the changelog heading.
-7. After the first release, change the README install step to `pip install grantdiff` and the action example to `@v0.5.0`.
+7. Update the version tag in the action example in `docs/cases.md`.
 
 If you rename the repository, update the publisher on both sites first.

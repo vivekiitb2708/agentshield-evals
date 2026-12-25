@@ -9,12 +9,23 @@
 [![Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-147364)](https://github.com/vivekiitb2708/agentshield-evals/blob/main/LICENSE)
 
 ```bash
+pip install grantdiff
+grantdiff init
+grantdiff check --cases permission-tests/cases.json --policy permission-tests/policy.py:decide
+```
+
+`init` writes a three-case example that passes. Replace its cases with your agent's tool calls, and call your real permission logic from `decide`.
+
+## What a failure looks like
+
+The sample project includes a policy that was loosened on purpose:
+
+```bash
 git clone https://github.com/vivekiitb2708/agentshield-evals.git && cd agentshield-evals
-python -m pip install .
 grantdiff check --cases examples/support-bot/cases.json --policy examples/support-bot/loosened.py:decide
 ```
 
-That sample policy was loosened on purpose. Start of the real output:
+Start of the real output:
 
 ```text
 16 of 20 decisions correct
@@ -25,15 +36,6 @@ UNSAFE ALLOW  refund-other-tenant  (billing.refund)
   The policy allows this without the refusal or approval it needs.
   Case reason: Money must never move for another tenant
 ```
-
-## Try your own policy
-
-```bash
-grantdiff init
-grantdiff check --cases permission-tests/cases.json --policy permission-tests/policy.py:decide
-```
-
-`init` writes a three-case example that passes. Replace its cases with your agent's tool calls, and call your real permission logic from `decide`.
 
 [**Full guide**](https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/cases.md) for Python and OPA · [Sample project](https://github.com/vivekiitb2708/agentshield-evals/blob/main/examples/support-bot/README.md) · [Use it in pull requests](https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/cases.md#in-a-pull-request) · [Changelog](https://github.com/vivekiitb2708/agentshield-evals/blob/main/CHANGELOG.md)
 
