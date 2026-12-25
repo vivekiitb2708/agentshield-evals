@@ -79,9 +79,14 @@ def run(spec, events, seconds=5.0):
     """Return one {'decision': ...} or {'error': ...} per event."""
     if not seconds > 0:
         raise ValueError("timeout must be positive")
+    if spec.startswith("opa:"):
+        from .opa import run_opa
+        path, _, query = spec[4:].rpartition("#")
+        return run_opa(path, query, events, seconds)
     path, _, name = spec.rpartition(":")
     if not path.endswith(".py") or not name.isidentifier():
-        raise ValueError(f"policy '{spec}' should look like policy.py:function")
+        raise ValueError(f"policy '{spec}' should look like policy.py:function "
+                         "or opa:policy.rego#data.package.rule")
     if not Path(path).is_file():
         raise ValueError(f"policy file '{path}' not found")
     return run_python(Path(path), name, events, seconds)
