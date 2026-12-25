@@ -7,6 +7,7 @@ from pathlib import Path
 from . import __version__
 from .casefile import DECISIONS, event, load_cases
 from .policies import run
+from .summary import as_markdown
 from .waivers import load_waivers
 
 KINDS = ("error", "unsafe allow", "weak deny", "false refusal", "extra approval")
@@ -165,7 +166,6 @@ def options(name, description):
     parser = argparse.ArgumentParser(prog="grantdiff " + name, description=description)
     parser.add_argument("--cases", type=Path, required=True, help="your case file")
     parser.add_argument("--timeout", type=float, default=5.0, help="seconds per decision")
-    parser.add_argument("--format", choices=["text", "json"], default="text")
     parser.add_argument("--output", type=Path)
     return parser
 
@@ -175,6 +175,7 @@ def main(argv):
     parser.add_argument("--policy", required=True, help="policy.py:function or opa:policy.rego#data.package.rule")
     parser.add_argument("--baseline", help="earlier policy: fail only on new mistakes")
     parser.add_argument("--waivers", type=Path, help="accepted exceptions")
+    parser.add_argument("--format", choices=["text", "json", "markdown"], default="text")
     args = parser.parse_args(argv)
     try:
         cases = load_cases(args.cases)
@@ -183,7 +184,7 @@ def main(argv):
         answers = run(args.policy, events, args.timeout)
         baseline = run(args.baseline, events, args.timeout) if args.baseline else None
         report = check(cases, answers, baseline, waivers)
-        emit(report, args, {"text": as_text})
+        emit(report, args, {"text": as_text, "markdown": as_markdown})
     except (OSError, ValueError, RecursionError) as exc:
         parser.error(str(exc))
     return int(report["failed"])
@@ -193,6 +194,7 @@ def diff_main(argv):
     parser = options("diff", "List every decision that differs between two policies.")
     parser.add_argument("--old", required=True, help="policy.py:function or opa:policy.rego#data.package.rule")
     parser.add_argument("--new", required=True, help="policy.py:function or opa:policy.rego#data.package.rule")
+    parser.add_argument("--format", choices=["text", "json"], default="text")
     parser.add_argument("--fail-on-permissive", action="store_true",
                         help="exit 1 if any decision became more permissive")
     args = parser.parse_args(argv)

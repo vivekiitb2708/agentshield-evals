@@ -77,6 +77,30 @@ grantdiff diff --cases cases.json --old old.py:decide --new new.py:decide
 
 This lists decisions that became more permissive or more restrictive. They are changes, not mistakes, so the exit code stays 0. Add `--fail-on-permissive` to stop when anything loosens. Here `expected`, `reason` and `owner` are optional. A policy error always gives exit code 1.
 
+## In a pull request
+
+```yaml
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write   # only needed for the comment
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: vivekiitb2708/agentshield-evals@main   # pin a release or commit in real use
+        with:
+          cases: agent/cases.json
+          policy: agent/policy.py:decide
+          comment: "true"
+```
+
+The summary always appears on the run page. The comment is optional and is updated in place. Pull requests from forks usually cannot post comments, so those show a warning instead. The Python policy in the pull request is run, so use `pull_request`, never `pull_request_target`.
+
 ## Waivers
 
 ```json

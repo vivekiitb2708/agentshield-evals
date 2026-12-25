@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "grantdiff"
-version = "0.4.0"
-description = "Offline policy decision replay for AI agent workflows"
+dynamic = ["version"]
+description = "Test AI agent permission policies before release: unsafe allows, false refusals and what changed"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
 readme = "README.md"
@@ -16,6 +16,9 @@ grantdiff = "grantdiff.__main__:main"
 grantdiff-ledger = "grantdiff.ledger:main"
 agentshield-evals = "grantdiff.__main__:main"
 agentshield-ledger = "grantdiff.ledger:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "grantdiff.__version__"}
 
 [tool.setuptools]
 packages = ["grantdiff"]

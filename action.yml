@@ -1,0 +1,58 @@
+name: grantdiff policy check
+description: Replay your agent's permission cases against its policy and fail on unsafe or blocking changes
+inputs:
+  cases:
+    description: Case file
+    required: true
+  policy:
+    description: policy.py:function or opa:policy.rego#data.package.rule
+    required: true
+  baseline:
+    description: Earlier policy. Fail only on new mistakes
+    default: ""
+  waivers:
+    description: Waiver file
+    default: ""
+  comment:
+    description: Set to true to post the summary as a pull request comment. Needs pull-requests write permission
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: python -m pip install --quiet --disable-pip-version-check "${ACTION_PATH}[yaml]"
+    - shell: bash
+      env:
+        CASES: ${{ inputs.cases }}
+        POLICY: ${{ inputs.policy }}
+        BASELINE: ${{ inputs.baseline }}
+        WAIVERS: ${{ inputs.waivers }}
+        COMMENT: ${{ inputs.comment }}
+        PR: ${{ github.event.pull_request.number }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set +e
+        args=(--cases "$CASES" --policy "$POLICY" --format markdown --output "$RUNNER_TEMP/grantdiff.md")
+        if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
+        if [ -n "$WAIVERS" ]; then args+=(--waivers "$WAIVERS"); fi
+        rm -f "$RUNNER_TEMP/grantdiff.md"
+        env -u GH_TOKEN grantdiff check "${args[@]}"
+        code=$?
+        if [ -f "$RUNNER_TEMP/grantdiff.md" ]; then
+          cat "$RUNNER_TEMP/grantdiff.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$COMMENT" = "true" ] && [ -n "$PR" ]; then
+            marker="<!-- grantdiff -->"
+            { echo "$marker"; cat "$RUNNER_TEMP/grantdiff.md"; } > "$RUNNER_TEMP/grantdiff-comment.md"
+            old=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+              --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)
+            if [ -n "$old" ]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$old" -F "body=@$RUNNER_TEMP/grantdiff-comment.md" --silent
+            else
+              gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F "body=@$RUNNER_TEMP/grantdiff-comment.md" --silent
+            fi
+            if [ $? -ne 0 ]; then echo "::warning::Could not post the grantdiff comment. The summary is on the run page."; fi
+          fi
+        fi
+        exit $code
