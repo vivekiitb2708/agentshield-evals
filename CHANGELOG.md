@@ -20,4 +20,6 @@ Published v0.4 results, case IDs and labels are unchanged.
 - `grantdiff check --baseline`: fail only on mistakes the earlier policy did not make.
 - `grantdiff check --waivers`: accept a named exception until a date.
 - `grantdiff diff`: list decisions that became more permissive or more restrictive, with no expected answers needed.
+- OPA policies: `--policy opa:policy.rego#data.package.rule`, tested with OPA 1.23.3.
+- [Sample project](examples/support-bot/README.md) with 20 cases, equivalent Python and OPA policies, and a loosened version of each.
 - `--suite actions`: six cases covering approved and unapproved delete, send and refund.
