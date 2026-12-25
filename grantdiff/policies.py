@@ -77,8 +77,8 @@ def run_python(path, name, events, seconds):
 
 def run(spec, events, seconds=5.0):
     """Return one {'decision': ...} or {'error': ...} per event."""
-    if not seconds > 0:
-        raise ValueError("timeout must be positive")
+    if not 0 < seconds <= 3600:
+        raise ValueError("timeout must be above 0 and at most 3600 seconds")
     if spec.startswith("opa:"):
         from .opa import run_opa
         path, _, query = spec[4:].rpartition("#")

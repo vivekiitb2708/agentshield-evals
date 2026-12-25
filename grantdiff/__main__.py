@@ -3,9 +3,22 @@ import json
 import sys
 from pathlib import Path
 
-from . import PROFILES, cases, compare, decide, evaluate, unique_object
+from . import __version__, PROFILES, cases, compare, decide, evaluate, unique_object
 from .actions import action_cases
 from .extended import extended_cases
+
+
+HELP = """Test an AI agent's permission policy before you release it.
+
+  grantdiff init    write a small working example to edit
+  grantdiff check   score a policy against your cases
+  grantdiff diff    list decisions that differ between two policies
+
+Add --help to any command for its options, or --version for the version.
+
+Built-in synthetic cases: grantdiff --suite core|extended|actions
+  --profile guarded|legacy|deny-all|allow-all, or --observed decisions.json
+  --baseline PROFILE_OR_FILE, --check, --fail-on-regression, --inputs, --output FILE"""
 
 
 def decisions(source, suite):
@@ -15,14 +28,28 @@ def decisions(source, suite):
 
 
 def main():
-    if sys.argv[1:2] == ["check"]:
+    name, args = sys.argv[1:2], sys.argv[2:]
+    if name == ["check"]:
         from .check import main as check
-        return check(sys.argv[2:])
-    if sys.argv[1:2] == ["diff"]:
+        return check(args)
+    if name == ["diff"]:
         from .check import diff_main
-        return diff_main(sys.argv[2:])
-    parser = argparse.ArgumentParser(prog="grantdiff", description="Replay the built-in cases",
-                                     epilog="Use your own cases: grantdiff check --help, grantdiff diff --help")
+        return diff_main(args)
+    if name == ["init"]:
+        from .starter import main as init
+        return init(args)
+    if name == ["--version"]:
+        print("grantdiff", __version__)
+        return 0
+    old_name = __package__ == "agentshield" or Path(sys.argv[0]).stem == "agentshield-evals"
+    if not name and not old_name or name in (["-h"], ["--help"]):
+        print(HELP)
+        return 0
+    return replay()
+
+
+def replay():
+    parser = argparse.ArgumentParser(prog="grantdiff", description="Replay the built-in cases")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--profile", choices=PROFILES, default="guarded")
     source.add_argument("--observed", type=Path, help="JSON map of case IDs to decisions")
