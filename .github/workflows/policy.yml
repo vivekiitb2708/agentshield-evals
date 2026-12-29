@@ -28,7 +28,7 @@ jobs:
           accept-weaker-tests: ${{ github.event.action != 'synchronize' && contains(github.event.pull_request.labels.*.name, 'permissions-approved') }}
           comment: "true"
       - if: always() && steps.grantdiff.outputs.report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: grantdiff-report
           path: ${{ steps.grantdiff.outputs.report }}

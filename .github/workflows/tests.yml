@@ -84,7 +84,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install build twine && pyproject-build && python -m twine check --strict dist/*
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: package
           path: dist
@@ -102,13 +102,13 @@ jobs:
           CHROME: /usr/bin/google-chrome
       - run: python -m pip install playwright
       - run: PYTHONPATH=. python scripts/browser.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dashboard-preview
           path: dashboard.png
       - run: python -m pip install imageio-ffmpeg
       - run: python scripts/demo.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: policy-replay-demo
           path: AgentShield-Demo.mp4

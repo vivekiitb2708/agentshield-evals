@@ -30,7 +30,7 @@ jobs:
           "$RUNNER_TEMP/clean/bin/pip" install dist/*.whl
           cp -r examples "$RUNNER_TEMP/examples" && cd "$RUNNER_TEMP"
           clean/bin/grantdiff check --cases examples/support-bot/cases.json --policy examples/support-bot/policy.py:decide
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release
           path: dist
