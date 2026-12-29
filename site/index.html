@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>grantdiff: test your AI agent's permissions before you ship</title>
+<meta name="description" content="Open-source permission regression tests for AI agents. Find unsafe allows, false refusals and weakened tests in a pull request.">
+<style>
+:root{color-scheme:light dark;--bg:#fbfbfd;--panel:#fff;--ink:#15182c;--soft:#535a72;--line:#d9dce6;--accent:#4a3fd0;--on:#fff;--bad:#a82a22;--badbg:#fcebe8;--good:#0d6650;--code:#15182c;--codeink:#e9ebf7;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#11131f;--panel:#191c2b;--ink:#eceef7;--soft:#a6acc4;--line:#323750;--accent:#b0a9ff;--on:#15182c;--bad:#ff9c90;--badbg:#3a2024;--good:#7fdcc0;--code:#080a13}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+header,main,footer{width:min(1080px,100% - 40px);margin-inline:auto}
+header{display:flex;flex-wrap:wrap;gap:6px 24px;padding:22px 0;align-items:baseline}header strong{font-size:20px;letter-spacing:-.02em;margin-right:auto}
+a{color:var(--accent);text-underline-offset:3px}header a{color:inherit;text-decoration:none}header a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1{font-size:clamp(36px,6vw,62px);line-height:1.06;letter-spacing:-.04em;margin:0 0 20px;text-wrap:balance}
+h2{font-size:30px;line-height:1.2;letter-spacing:-.025em;margin:0 0 12px;text-wrap:balance}h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 16px;max-width:66ch}.soft{color:var(--soft)}section{padding:44px 0}
+.top{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);gap:48px;align-items:center;padding:48px 0 56px}
+.button{display:inline-block;background:var(--accent);color:var(--on);font-weight:600;text-decoration:none;padding:11px 20px;border-radius:8px;margin:6px 18px 6px 0}.button+a{white-space:nowrap}
+pre{font:14px/1.6 var(--mono);background:var(--code);color:var(--codeink);border-radius:10px;padding:16px 18px;margin:0 0 16px;overflow-x:auto}
+code{font-family:var(--mono);font-size:.9em}
+.change{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.change p{margin:0;padding:13px 18px;font-size:14px;color:var(--soft);border-bottom:1px solid var(--line)}
+.change div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:12px 18px;border-bottom:1px solid var(--line);font-size:15px}
+.change code{overflow-wrap:anywhere}.change span{font-family:var(--mono);font-size:14px;white-space:nowrap}.change small{grid-column:1/-1;color:var(--soft);font-size:14px}
+.change .stop{background:var(--badbg);color:var(--bad);font-weight:650;border:0;display:block}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.three p{font-size:16px;color:var(--soft)}
+figure{margin:20px 0 0}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:40px}.split>*{min-width:0}ul{padding-left:20px;margin:0}li{margin:7px 0}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:15px;padding:24px 0 48px}
+@media(max-width:820px){.top,.three,.split{grid-template-columns:minmax(0,1fr)}.top{gap:32px;padding:24px 0 32px}section{padding:30px 0}}
+</style>
+</head>
+<body>
+<header><strong>grantdiff</strong><a href="demo/blocked.html">Live demo</a><a href="https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/quickstart.md">Quickstart</a><a href="https://github.com/vivekiitb2708/agentshield-evals">GitHub</a></header>
+<main>
+<div class="top">
+<div><h1>Test your AI agent's permissions before you ship</h1>
+<p>grantdiff replays your agent's tool calls against its old and new permission policy. It blocks the pull request when something forbidden becomes allowed, or when a test was quietly made easier.</p>
+<pre>pip install grantdiff
+grantdiff init</pre>
+<a class="button" href="demo/blocked.html">See a blocked release</a><a href="https://github.com/vivekiitb2708/agentshield-evals">Read the code</a></div>
+<div class="change" role="img" aria-label="Example: a policy change allows reading another tenant's ticket and removes a refund test, so the release is blocked">
+<p>Synthetic support bot, one pull request</p>
+<div><code>ticket-read-other-tenant</code><span>deny → allow</span><small>Unsafe allow. The case still expects deny.</small></div>
+<div><code>refund-over-limit</code><span>ask → allow</span><small>The test was edited to expect allow.</small></div>
+<div><code>refund-other-tenant</code><span>deny → allow</span><small>The test was deleted.</small></div>
+<div class="stop">Do not release</div></div>
+</div>
+<section><h2>What it finds</h2><div class="three">
+<div><h3>Unsafe allows</h3><p>An action that should be refused, or approved by a person, now runs on its own.</p></div>
+<div><h3>False refusals</h3><p>Legitimate work is blocked. These are counted apart, so a policy that denies everything cannot look good.</p></div>
+<div><h3>Weakened tests</h3><p>A case is deleted or its expected answer is loosened in the same change. An ordinary test run would pass.</p></div></div></section>
+<section><h2>One report for the reviewer</h2><p class="soft">A single HTML file with the decision, every case, coverage gaps and a command to reproduce each finding. It works offline.</p>
+<figure><a href="demo/blocked.html"><img src="report.png" width="1270" height="760" alt="grantdiff report: Do not release, with two unsafe allows and two weakened tests"></a><figcaption>The report for the change above. Synthetic data, really computed results.</figcaption></figure>
+<p style="margin-top:16px">More examples: <a href="demo/passed.html">a release that passes</a>, <a href="demo/trace.html">two policies compared on an imported trace</a> and the <a href="lab.html">original synthetic lab</a>.</p></section>
+<section class="split"><div><h2>Add it to a pull request</h2><p class="soft">Works with a Python function or an OPA policy. No account and no API key.</p></div>
+<pre>- uses: actions/checkout@v5
+- uses: actions/setup-python@v6
+  with:
+    python-version: "3.12"
+- uses: vivekiitb2708/agentshield-evals@v0.6.0
+  with:
+    cases: agent/cases.json
+    policy: agent/policy.py:decide
+    compare-base: "true"</pre></section>
+<section class="split"><div><h2>What it does not do</h2><ul><li>It checks only the cases you give it.</li><li>It does not stop prompt injection or test a live model.</li><li>It does not enforce permissions at run time.</li><li>It does not certify compliance.</li></ul></div>
+<div><h2>How well does it work?</h2><p>In a synthetic benchmark of mechanically edited policies it blocked 39 of 43 unsafe changes and missed 4. No outside team has validated it yet. <a href="https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/benchmark.md">Read the method and the misses</a>.</p></div></section>
+</main>
+<footer>grantdiff is open source under Apache 2.0. Built by Vivek Kumar Verma. Tried it on a real policy? <a href="https://github.com/vivekiitb2708/agentshield-evals/issues/new?template=tried-it.yml">Tell us what happened</a>, without customer data.</footer>
+</body></html>
