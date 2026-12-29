@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.0 (unreleased)
+## 0.6.0 (2026-12-29)
 
 See [upgrading from 0.5](docs/migration.md#from-05-to-06). Existing commands and files keep working.
 
