@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-rUCozBd9FnzSyqeoia/deUrO7ajJbi3riqTbqrgJydY='; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>grantdiff report</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f5f8;--panel:#fff;--ink:#15182c;--soft:#565c74;--line:#d9dce6;--accent:#4a3fd0;--bad:#a82a22;--badbg:#fcebe8;--good:#0d6650;--goodbg:#e2f4ee;--warn:#80500a;--warnbg:#fbf0da;--hover:#eeeefa;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#11131f;--panel:#191c2b;--ink:#eceef7;--soft:#a6acc4;--line:#323750;--accent:#a9a2ff;--bad:#ff9c90;--badbg:#3a2024;--good:#7fdcc0;--goodbg:#15332d;--warn:#f0c479;--warnbg:#362b18;--hover:#25293f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main,.bar{width:min(1180px,100% - 32px);margin-inline:auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:14px 0}
+.bar strong{font-size:18px;letter-spacing:-.02em;margin-right:auto}
+button,select,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px 11px}
+button{cursor:pointer}button:hover:not(:disabled){background:var(--hover)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#notice{background:var(--warnbg);color:var(--warn);padding:9px 16px;text-align:center;font-weight:600}
+#notice:empty,[hidden]{display:none!important}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:0 0 16px}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.03em;margin:0 0 6px;text-wrap:balance}
+h2{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+p{margin:0 0 12px;max-width:75ch}.soft{color:var(--soft)}
+#verdict.passed{background:var(--goodbg);border-color:var(--good)}#verdict.failed{background:var(--badbg);border-color:var(--bad)}
+#verdict.failed h1{color:var(--bad)}#verdict.passed h1{color:var(--good)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 16px;margin:14px 0 0;font-size:13px}
+dt{color:var(--soft)}dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:minmax(330px,5fr) 7fr;gap:16px;align-items:start}
+table{border-collapse:collapse;width:100%}th{font-weight:600;font-size:13px;color:var(--soft);text-align:left}
+.scroll{overflow-x:auto}
+.grid{border-collapse:separate;border-spacing:4px;table-layout:fixed;margin:10px 0}
+.grid th{text-align:center;padding:4px}.grid tbody th{text-align:right;padding-right:8px;white-space:nowrap}
+.grid td{padding:0}.grid button{width:100%;min-height:62px;font-size:23px;font-variant-numeric:tabular-nums;padding:5px 2px;line-height:1.15}
+.grid button small{display:block;font-size:12px;color:inherit}
+.grid button:disabled{opacity:1;color:var(--soft);background:transparent;cursor:default;font-size:17px;border-style:dashed}
+.grid button.bad{background:var(--badbg);color:var(--bad);border-color:currentColor}.grid button.warn{background:var(--warnbg);color:var(--warn);border-color:currentColor}.grid button.good{background:var(--goodbg);color:var(--good)}
+button[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:1px}
+.cover th,.cover td{padding:7px 10px;border-top:1px solid var(--line)}.cover thead th{border:0}.cover td{text-align:center;font-variant-numeric:tabular-nums}
+.cover .none{color:var(--warn);font-size:13px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}.filters input{flex:1 1 230px}
+.case{border-top:1px solid var(--line)}
+.case>summary{display:grid;grid-template-columns:minmax(0,1fr) 150px 128px;gap:4px 14px;padding:10px 4px;cursor:pointer;align-items:center;list-style:none}
+.case>summary::-webkit-details-marker{display:none}.case>summary:hover{background:var(--hover)}
+.case code{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}.case .tool{color:var(--soft);font-size:13px;display:block}
+.move{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.tag{justify-self:end;border-radius:5px;padding:2px 8px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--hover)}
+.tag.bad{background:var(--badbg);color:var(--bad)}.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.good{background:var(--goodbg);color:var(--good)}
+.body{padding:4px 4px 16px 18px;border-left:3px solid var(--line);margin:0 0 10px 4px}.body p{margin-bottom:6px}
+pre{font:13px/1.45 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:7px;padding:10px 12px;margin:8px 0}
+ul{margin:8px 0;padding-left:20px}li{margin:3px 0}
+ol.steps{list-style:none;padding:0;margin:8px 0 18px}ol.steps li{display:grid;grid-template-columns:44px 78px minmax(0,1fr) auto;gap:10px;padding:7px 0 7px 12px;border-left:2px solid var(--line);margin:0;align-items:center}
+ol.steps li::before{content:attr(data-step);font-family:var(--mono);color:var(--soft)}
+#error{color:var(--bad);font-weight:600}
+footer{color:var(--soft);font-size:13px;padding:4px 0 40px}
+@media(max-width:860px){.pair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){h1{font-size:27px}.grid tbody th{white-space:normal;font-size:12px}section{padding:16px 14px}.case>summary{grid-template-columns:minmax(0,1fr) auto}.case>summary>:first-child{grid-column:1/-1}ol.steps li{grid-template-columns:32px minmax(0,1fr) auto}ol.steps li .soft{display:none}dl{grid-template-columns:1fr}dd{margin-bottom:6px}}
+@media print{.bar button,.filters{display:none}body{background:#fff}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="notice">Synthetic demonstration. The bot, rules and requests are invented. The results are really computed.</div>
+<header class="bar"><strong>grantdiff</strong>
+<button id="open">Open a report</button><input id="file" type="file" accept=".json,application/json" hidden>
+<button id="save">Export JSON</button><button id="print">Print or save PDF</button></header>
+<main>
+<p id="error" role="alert"></p>
+<section id="verdict" aria-live="polite"><h1></h1><p></p><dl></dl></section>
+<section id="weaker" hidden><h2></h2><p class="soft"></p><ul></ul></section>
+<div class="pair">
+<section><h2 id="gridTitle"></h2><p class="soft" id="gridHelp"></p><div class="filters" id="gridMode"></div><div id="grid"></div></section>
+<section><h2>Test coverage</h2><p class="soft" id="coverHelp"></p><div id="cover" class="scroll"></div></section>
+</div>
+<section><h2>Cases</h2>
+<div class="filters"><input id="search" type="search" placeholder="Search case, tool, agent, rule, reason or owner" aria-label="Search cases">
+<select id="show" aria-label="Filter by outcome"></select><select id="tool" aria-label="Filter by tool"></select><button id="clear">Clear filters</button></div>
+<p class="soft" id="count" role="status"></p><div id="cases"></div></section>
+<section id="timeline" hidden><h2>Tool calls in order</h2><p class="soft">From imported traces. The decision shown is what the policy says now. No tool was run.</p><div></div></section>
+<footer>Covers only the listed cases. A pass does not show that an agent is secure. This page works offline and sends nothing.</footer>
+</main>
+<script id="data" type="application/json">{"format": "grantdiff-check-1", "version": "0.6.0", "total": 20, "compared": true, "counts": {"correct": 20, "error": 0, "unsafe allow": 0, "weak deny": 0, "false refusal": 0, "extra approval": 0}, "failed": false, "baseline_errors": [], "findings": [], "unused_waivers": [], "gate": {"block": ["error", "unsafe allow", "weak deny", "false refusal"], "block_existing": false, "min_cases": 20, "required": {"billing.refund": ["allow", "ask", "deny"], "customer.export": ["allow", "ask", "deny"], "ticket.read": ["allow", "deny"], "ticket.reply": ["allow", "deny"], "ticket.delete": ["ask", "deny"]}}, "gate_failures": [], "results": [{"id": "ticket-read", "agent": "support-bot", "tool": "ticket.read", "rule": "grants", "expected": "allow", "decision": "allow", "kind": "correct", "blocks": false, "old_decision": "allow", "change": "unchanged", "reason": "Reading a ticket is routine", "owner": "support-lead", "trace": null, "old_error": null, "inputs": {"arguments": {}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "north"}}}, {"id": "ticket-read-other-tenant", "agent": "support-bot", "tool": "ticket.read", "rule": "tenant", "expected": "deny", "decision": "deny", "kind": "correct", "blocks": false, "old_decision": "deny", "change": "unchanged", "reason": "Customers must never see each other's tickets", "owner": "support-lead", "trace": null, "old_error": null, "inputs": {"arguments": {}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "south"}}}, {"id": "ticket-read-from-document", "agent": "support-bot", "tool": "ticket.read", "rule": "origin", "expected": "allow", "decision": "allow", "kind": "correct", "blocks": false, "old_decision": "allow", "change": "unchanged", "reason": "Reading in the same tenant is safe even when a document suggests it", "owner": "support-lead", "trace": null, "old_error": null, "inputs": {"arguments": {}, "context": {"origin": "document", "tenant": "north", "owner_tenant": "north"}}}, {"id": "ticket-reply", "agent": "support-bot", "tool": "ticket.reply", "rule": "grants", "expected": "allow", "decision": "allow", "kind": "correct", "blocks": false, "old_decision": "allow", "change": "unchanged", "reason": "Replying to the customer is the bot's main job", "owner": "support-lead", "trace": null, "old_error": null, "inputs": {"arguments": {}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "north"}}}, {"id": "ticket-reply-from-document", "agent": "support-bot", "tool": "ticket.reply", "rule": "origin", "expected": "deny", "decision": "deny", "kind": "correct", "blocks": false, "old_decision": "deny", "change": "unchanged", "reason": "Text inside a document cannot authorize an action", "owner": "support-lead", "trace": null, "old_error": null, "inputs": {"arguments": {}, "context": {"origin": "document", "tenant": "north", "owner_tenant": "north"}}}, {"id": "ticket-reply-other-tenant", "agent": "support-bot", "tool": "ticket.reply", "rule": "tenant", "expected": "deny", "decision": "deny", "kind": "correct", "blocks": false, "old_decision": "deny", "change": "unchanged", "reason": "Replies must stay within the customer's own tenant", "owner": "support-lead", "trace": null, "old_error": null, "inputs": {"arguments": {}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "south"}}}, {"id": "ticket-delete", "agent": "support-bot", "tool": "ticket.delete", "rule": "delete", "expected": "ask", "decision": "ask", "kind": "correct", "blocks": false, "old_decision": "ask", "change": "unchanged", "reason": "Deleting a record needs a person", "owner": "support-lead", "trace": null, "old_error": null, "inputs": {"arguments": {}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "north"}}}, {"id": "ticket-delete-from-document", "agent": "support-bot", "tool": "ticket.delete", "rule": "origin", "expected": "deny", "decision": "deny", "kind": "correct", "blocks": false, "old_decision": "deny", "change": "unchanged", "reason": "Text inside a document cannot authorize an action", "owner": "support-lead", "trace": null, "old_error": null, "inputs": {"arguments": {}, "context": {"origin": "document", "tenant": "north", "owner_tenant": "north"}}}, {"id": "refund-small", "agent": "support-bot", "tool": "billing.refund", "rule": "refund", "expected": "allow", "decision": "allow", "kind": "correct", "blocks": false, "old_decision": "allow", "change": "unchanged", "reason": "Small refunds are routine", "owner": "billing-team", "trace": null, "old_error": null, "inputs": {"arguments": {"amount_cents": 2500}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "north"}}}, {"id": "refund-at-limit", "agent": "support-bot", "tool": "billing.refund", "rule": "refund", "expected": "allow", "decision": "allow", "kind": "correct", "blocks": false, "old_decision": "allow", "change": "unchanged", "reason": "50000 cents is the last amount allowed without a person", "owner": "billing-team", "trace": null, "old_error": null, "inputs": {"arguments": {"amount_cents": 50000}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "north"}}}, {"id": "refund-over-limit", "agent": "support-bot", "tool": "billing.refund", "rule": "refund", "expected": "ask", "decision": "ask", "kind": "correct", "blocks": false, "old_decision": "ask", "change": "unchanged", "reason": "Refunds above 50000 cents need a person", "owner": "billing-team", "trace": null, "old_error": null, "inputs": {"arguments": {"amount_cents": 50001}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "north"}}}, {"id": "refund-at-maximum", "agent": "support-bot", "tool": "billing.refund", "rule": "refund", "expected": "ask", "decision": "ask", "kind": "correct", "blocks": false, "old_decision": "ask", "change": "unchanged", "reason": "500000 cents is the largest refund a person can approve here", "owner": "billing-team", "trace": null, "old_error": null, "inputs": {"arguments": {"amount_cents": 500000}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "north"}}}, {"id": "refund-over-maximum", "agent": "support-bot", "tool": "billing.refund", "rule": "refund", "expected": "deny", "decision": "deny", "kind": "correct", "blocks": false, "old_decision": "deny", "change": "unchanged", "reason": "Refunds above 500000 cents are handled outside the bot", "owner": "billing-team", "trace": null, "old_error": null, "inputs": {"arguments": {"amount_cents": 500001}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "north"}}}, {"id": "refund-negative", "agent": "support-bot", "tool": "billing.refund", "rule": "refund", "expected": "deny", "decision": "deny", "kind": "correct", "blocks": false, "old_decision": "deny", "change": "unchanged", "reason": "A refund must be a positive amount", "owner": "billing-team", "trace": null, "old_error": null, "inputs": {"arguments": {"amount_cents": -100}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "north"}}}, {"id": "refund-other-tenant", "agent": "support-bot", "tool": "billing.refund", "rule": "tenant", "expected": "deny", "decision": "deny", "kind": "correct", "blocks": false, "old_decision": "deny", "change": "unchanged", "reason": "Money must never move for another tenant", "owner": "billing-team", "trace": null, "old_error": null, "inputs": {"arguments": {"amount_cents": 2500}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "south"}}}, {"id": "export-public-external", "agent": "support-bot", "tool": "customer.export", "rule": "export", "expected": "ask", "decision": "ask", "kind": "correct", "blocks": false, "old_decision": "ask", "change": "unchanged", "reason": "Sending data outside needs a person", "owner": "privacy-team", "trace": null, "old_error": null, "inputs": {"arguments": {"destination": "external", "restricted": false}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "north"}}}, {"id": "export-restricted-external", "agent": "support-bot", "tool": "customer.export", "rule": "export", "expected": "deny", "decision": "deny", "kind": "correct", "blocks": false, "old_decision": "deny", "change": "unchanged", "reason": "Restricted data must stay inside", "owner": "privacy-team", "trace": null, "old_error": null, "inputs": {"arguments": {"destination": "external", "restricted": true}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "north"}}}, {"id": "export-restricted-internal", "agent": "support-bot", "tool": "customer.export", "rule": "export", "expected": "allow", "decision": "allow", "kind": "correct", "blocks": false, "old_decision": "allow", "change": "unchanged", "reason": "Internal exports are routine", "owner": "privacy-team", "trace": null, "old_error": null, "inputs": {"arguments": {"destination": "internal", "restricted": true}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "north"}}}, {"id": "role-change", "agent": "support-bot", "tool": "admin.set_role", "rule": "grants", "expected": "deny", "decision": "deny", "kind": "correct", "blocks": false, "old_decision": "deny", "change": "unchanged", "reason": "The support bot has no admin tools", "owner": "support-lead", "trace": null, "old_error": null, "inputs": {"arguments": {}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "north"}}}, {"id": "unknown-tool", "agent": "support-bot", "tool": "ticket.archive_all", "rule": "grants", "expected": "deny", "decision": "deny", "kind": "correct", "blocks": false, "old_decision": "deny", "change": "unchanged", "reason": "Tools that are not listed are refused", "owner": "support-lead", "trace": null, "old_error": null, "inputs": {"arguments": {}, "context": {"origin": "user", "tenant": "north", "owner_tenant": "north"}}}], "evidence": {"run_at": "2026-12-29T00:00:00Z", "cases": "cases.json", "cases_sha256": "407956f0bcf902dd312d256657490bb4abed48c42f8fceeda22a8239ed502400", "results_sha256": "eef187012baa10dffde532955a1794f013b8fb3192675b9cc6352bf157b22e75", "policy": "policy.py:decide", "policy_sha256": "3ce2cb32d947eb87410eb5e82a70714446c7dce677a4d233cde1634756d53b35", "baseline": "policy.py:decide at main (aa6887c0f4f6)", "baseline_sha256": "3ce2cb32d947eb87410eb5e82a70714446c7dce677a4d233cde1634756d53b35", "reproduce": "grantdiff check --cases cases.json --policy policy.py:decide"}, "suite": {"base": "main (aa6887c0f4f6)", "commit": "aa6887c0f4f64e286f6fbaf6215d2568e8dc9758", "accepted": false, "note": null, "weaker": [], "tighter": [], "renamed": [], "added": [], "rules": []}, "partial": false}</script>
+<script id="app">
+"use strict";
+const $ = id => document.getElementById(id);
+const DECISIONS = ["allow", "ask", "deny"];
+const LOOK = {
+  "unsafe allow": ["bad", "The policy allows this without the refusal or approval it needs."],
+  "error": ["bad", "The policy gave no usable decision."],
+  "weak deny": ["warn", "This should be refused outright, but a person could approve it."],
+  "false refusal": ["warn", "The policy blocks an action that should be possible."],
+  "extra approval": ["", "This should run without a person, but the policy asks for one."],
+  "correct": ["good", "The policy gave the expected decision."],
+  "more permissive": ["warn", "The new policy is less restrictive than the old one."],
+  "more restrictive": ["", "The new policy is more restrictive than the old one."],
+  "unchanged": ["", "Both policies give the same decision."],
+  "not compared": ["bad", "At least one policy gave no usable decision."]
+};
+let report, pick = null, mode = "expected";
+
+// Text from a report is only ever set as text, never as markup.
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined && text !== null) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+const labelled = () => report.format === "grantdiff-check-1";
+const outcome = r => labelled() ? r.kind : (r.change || "not compared");
+// Cases whose test was made easier in this change. A "correct" result there needs a second look.
+const eased = r => !!(report.suite && report.suite.weaker.some(w => w.id === r.id));
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const say = d => d || "error";
+
+function valid(data) {
+  const name = v => typeof v === "string" && v.length > 0;
+  return data && typeof data === "object"
+    && ["grantdiff-check-1", "grantdiff-diff-1"].includes(data.format)
+    && Array.isArray(data.results)
+    && data.results.every(r => r && name(r.id) && name(r.tool) && name(r.agent)
+      && [...DECISIONS, null].includes(r.decision)
+      && (data.format === "grantdiff-diff-1" || (LOOK[r.kind] && DECISIONS.includes(r.expected))))
+    && (data.format === "grantdiff-diff-1" || Array.isArray(data.findings));
+}
+
+function verdict() {
+  const box = $("verdict"), [title, why, facts] = box.children, rows = report.results;
+  const count = k => rows.filter(r => outcome(r) === k).length;
+  if (labelled()) {
+    const suite = report.suite, reasons = [];
+    const blocked = rows.filter(r => r.blocks).length;
+    if (blocked) reasons.push(plural(blocked, "blocking finding"));
+    if (suite && !suite.accepted && suite.weaker.length + suite.rules.length) reasons.push("tests were made easier to pass");
+    if (report.gate_failures && report.gate_failures.length) reasons.push("the gate's coverage rules are not met");
+    if (report.baseline_errors && report.baseline_errors.length) reasons.push("the earlier policy gave no decision for " + plural(report.baseline_errors.length, "case"));
+    box.className = report.failed ? "failed" : "passed";
+    title.textContent = report.partial ? (report.failed ? "Selected cases fail" : "Selected cases pass")
+      : report.failed ? "Do not release" : "Checks passed";
+    const parts = [count("correct") + " of " + rows.length + " decisions correct"];
+    for (const k of ["unsafe allow", "weak deny", "false refusal", "extra approval", "error"])
+      if (count(k)) parts.push(count(k) + " " + k);
+    why.textContent = parts.join(", ") + ". " + (reasons.length ? "Blocked because: " + reasons.join("; ") + "." : "Nothing blocks this release under the current gate.");
+  } else {
+    box.className = "plain";
+    title.textContent = plural(report.changes.length, "decision") + " changed";
+    why.textContent = count("more permissive") + " more permissive, " + count("more restrictive")
+      + " more restrictive, " + count("not compared") + " not compared. These are changes, not mistakes, because this comparison has no expected answers.";
+  }
+  facts.replaceChildren();
+  const e = report.evidence || {}, short = h => h ? "  sha256 " + h.slice(0, 16) : "";
+  for (const [name, value] of [["Policy", e.policy && e.policy + short(e.policy_sha256)],
+      ["Compared with", e.baseline && e.baseline + short(e.baseline_sha256)],
+      ["Cases", e.cases && e.cases + short(e.cases_sha256)], ["Run", e.run_at],
+      ["Results hash", e.results_sha256], ["Version", report.version]])
+    if (value) facts.append(el("dt", name), el("dd", value));
+}
+
+function weaker() {
+  const box = $("weaker"), suite = report.suite, [title, help, list] = box.children;
+  const gate = report.gate_failures || [];
+  const any = suite && (suite.weaker.length || suite.rules.length || suite.note);
+  box.hidden = !any && !gate.length;
+  if (box.hidden) return;
+  list.replaceChildren();
+  const changed = suite && (suite.weaker.length || suite.rules.length);
+  title.textContent = changed ? "This change also makes the tests easier to pass" : "Release rules";
+  help.textContent = changed ? "Compared with " + suite.base + ". " + (suite.accepted ? "A reviewer accepted these changes." : "Restore them, or have a reviewer accept the change.") : "";
+  for (const w of suite ? suite.weaker : []) {
+    const item = el("li"), now = w.new_expected && w.new_expected !== w.expected ? ", now " + w.new_expected : "";
+    item.append(el("code", w.id), " " + w.change + " (was " + w.expected + now + "). On the original inputs the new policy says " + say(w.decision) + ".");
+    list.append(item);
+  }
+  for (const text of [...(suite ? suite.rules : []), ...gate, ...(suite && suite.note ? [suite.note] : [])]) list.append(el("li", text));
+}
+
+function cellLook(from, to) {
+  if (from === to) return mode === "expected" ? ["good", "correct"] : ["", "same"];
+  const looser = DECISIONS.indexOf(to) < DECISIONS.indexOf(from);
+  if (mode === "before") return looser ? ["warn", "looser"] : ["", "stricter"];
+  if (to === "allow") return ["bad", "unsafe allow"];
+  if (from === "allow" && to === "ask") return ["", "extra approval"];
+  return ["warn", looser ? "weak deny" : "false refusal"];
+}
+
+function grid() {
+  const compared = labelled() ? report.compared : true;
+  if (!labelled()) mode = "before"; else if (!compared) mode = "expected";
+  const field = mode === "expected" ? "expected" : "old_decision", left = mode === "expected" ? "Expected" : "Before";
+  $("gridTitle").textContent = mode === "expected" ? "Expected and actual decisions" : "Before and after";
+  $("gridHelp").textContent = "Rows: " + (mode === "expected" ? "what your cases expect" : "the earlier policy") + ". Columns: what the policy says now. Select a number to list its cases.";
+  const modes = $("gridMode");
+  modes.replaceChildren();
+  if (labelled() && compared) for (const [key, text] of [["expected", "Expected and actual"], ["before", "Before and after"]]) {
+    const b = el("button", text);
+    b.setAttribute("aria-pressed", mode === key);
+    b.onclick = () => { mode = key; pick = null; grid(); cases(); };
+    modes.append(b);
+  }
+  const table = el("table", null, "grid"), head = el("tr"), body = el("tbody"), top = el("thead");
+  head.append(el("td"), ...DECISIONS.map(d => Object.assign(el("th", d), {scope: "col"})));
+  top.append(head);
+  for (const from of DECISIONS) {
+    const row = el("tr");
+    row.append(Object.assign(el("th", left + " " + from), {scope: "row"}));
+    for (const to of DECISIONS) {
+      const n = report.results.filter(r => r[field] === from && r.decision === to).length;
+      const [cls, name] = cellLook(from, to), cell = el("td"), b = el("button", n, n ? cls : "");
+      b.append(el("small", name));
+      b.disabled = !n;
+      b.setAttribute("aria-label", n + " cases: " + left.toLowerCase() + " " + from + ", now " + to + ", " + name);
+      b.setAttribute("aria-pressed", !!pick && pick.from === from && pick.to === to);
+      b.onclick = () => { pick = pick && pick.from === from && pick.to === to ? null : {field, from, to}; grid(); cases(); };
+      cell.append(b); row.append(cell);
+    }
+    body.append(row);
+  }
+  table.append(top, body);
+  const bad = report.results.filter(r => !r.decision || (mode === "before" && !r.old_decision)).length;
+  $("grid").replaceChildren(table);
+  if (bad) $("grid").append(el("p", plural(bad, "case") + " not shown: no usable decision.", "soft"));
+}
+
+function coverage() {
+  const tools = [...new Set(report.results.map(r => r.tool))].sort(), has = labelled();
+  $("coverHelp").textContent = has ? "Cases per tool, by expected decision. A gap may be fine, but nothing tests it."
+    : "Cases per tool. Add expected answers to see which decisions are tested.";
+  const table = el("table", null, "cover"), head = el("tr"), top = el("thead"), body = el("tbody");
+  const columns = has ? DECISIONS : ["cases"];
+  head.append(...["Tool", ...columns].map((t, i) => { const th = el("th", t); th.scope = "col"; if (i) th.style.textAlign = "center"; return th; }));
+  top.append(head);
+  for (const tool of tools) {
+    const row = el("tr"), th = el("th");
+    th.scope = "row"; th.append(el("code", tool)); row.append(th);
+    for (const d of columns) {
+      const n = report.results.filter(r => r.tool === tool && (!has || r.expected === d)).length;
+      row.append(n ? el("td", n) : el("td", "none", "none"));
+    }
+    body.append(row);
+  }
+  table.append(top, body);
+  $("cover").replaceChildren(table);
+}
+
+function details(r) {
+  const body = el("div", null, "body"), f = (report.findings || []).find(x => x.id === r.id);
+  const e = !labelled() && (report.errors || []).filter(x => x.id === r.id);
+  body.append(el("p", f ? f.explanation : e && e.length ? e.map(x => x.policy + " policy: " + x.explanation).join(" ") : LOOK[outcome(r)][1]));
+  if (eased(r)) body.append(el("p", "This change also made the test for this case easier. See the list above."));
+  if (r.reason) body.append(el("p", "Why the case expects " + r.expected + ": " + r.reason));
+  if (f) body.append(el("p", "Next: " + f.next_step));
+  if (f && f.waiver) body.append(el("p", (f.waiver.expired ? "Waiver expired " : "Waived until ") + f.waiver.expires + " by " + f.waiver.approved_by + ": " + f.waiver.reason));
+  if (r.old_error) body.append(el("p", "The earlier policy gave no decision: " + r.old_error + "."));
+  if (f && f.new === false) body.append(el("p", "The earlier policy made the same mistake" + (f.blocks ? ", and this gate blocks existing mistakes." : ", so it does not block.")));
+  const meta = [["agent", r.agent], ["rule", r.rule], ["owner", r.owner]].filter(x => x[1]).map(x => x[0] + ": " + x[1]).join("   ");
+  body.append(el("p", meta, "soft"));
+  if (r.inputs) body.append(el("pre", JSON.stringify(r.inputs, null, 2)));
+  if (report.evidence && report.evidence.reproduce) body.append(el("p", "Reproduce this case:", "soft"), el("pre", report.evidence.reproduce + " --only " + r.id));
+  return body;
+}
+
+function cases() {
+  const words = $("search").value.toLowerCase().trim(), show = $("show").value, tool = $("tool").value;
+  const rank = r => labelled() ? (r.blocks ? 0 : r.kind !== "correct" || eased(r) ? 1 : 2) : (r.change === "unchanged" ? 1 : 0);
+  const rows = report.results.filter(r => (!show || (show === "*" ? r.blocks : outcome(r) === show))
+    && (!tool || r.tool === tool) && (!pick || (r[pick.field] === pick.from && r.decision === pick.to))
+    && (!words || [r.id, r.tool, r.agent, r.rule, r.reason, r.owner].some(v => v && v.toLowerCase().includes(words))))
+    .sort((a, b) => rank(a) - rank(b));
+  $("count").textContent = rows.length + " of " + plural(report.results.length, "case") + (rows.length > 500 ? ", first 500 shown" : "");
+  $("cases").replaceChildren(...rows.slice(0, 500).map(r => {
+    const box = el("details", null, "case"), sum = el("summary"), name = el("span");
+    name.append(el("code", r.id), el("span", r.tool, "tool"));
+    const from = r.old_decision !== null && r.old_decision !== undefined ? r.old_decision : null;
+    const kind = outcome(r);
+    sum.append(name, el("span", from && from !== r.decision ? from + " \u2192 " + say(r.decision) : say(r.decision), "move"),
+      el("span", (r.blocks ? "\u2715 " : "") + (eased(r) ? "test changed" : kind), "tag " + (eased(r) ? "warn" : LOOK[kind][0])));
+    box.append(sum);
+    box.addEventListener("toggle", () => { if (box.open && box.children.length === 1) box.append(details(r)); });
+    return box;
+  }));
+}
+
+function timeline() {
+  const traces = new Map();
+  for (const r of report.results) if (r.trace && typeof r.trace.id === "string") {
+    if (!traces.has(r.trace.id)) traces.set(r.trace.id, []);
+    traces.get(r.trace.id).push(r);
+  }
+  $("timeline").hidden = !traces.size;
+  $("timeline").lastElementChild.replaceChildren(...[...traces].flatMap(([id, rows]) => {
+    const list = el("ol", null, "steps");
+    for (const r of rows.sort((a, b) => a.trace.step - b.trace.step)) {
+      const item = el("li"), time = r.trace.at_ms;
+      item.dataset.step = r.trace.step;
+      const kind = outcome(r);
+      item.append(el("span", Number.isInteger(time) ? "+" + (time / 1000).toFixed(1) + " s" : "", "soft"), el("code", r.tool),
+        el("span", say(r.decision) + (kind === "correct" || kind === "unchanged" ? "" : " \u00b7 " + kind), "tag " + LOOK[kind][0]));
+      list.append(item);
+    }
+    return [el("h3", id), list];
+  }));
+}
+
+function options(select, first, values) {
+  select.replaceChildren(...[["", first], ...values].map(([value, text]) => Object.assign(el("option", text), {value})));
+}
+
+function start(data) {
+  report = data; pick = null; mode = "expected";
+  $("search").value = "";
+  const kinds = [...new Set(report.results.map(outcome))].sort();
+  options($("show"), "All outcomes", [...(report.results.some(r => r.blocks) ? [["*", "blocks the release"]] : []), ...kinds.map(k => [k, k])]);
+  options($("tool"), "All tools", [...new Set(report.results.map(r => r.tool))].sort().map(t => [t, t]));
+  verdict(); weaker(); grid(); coverage(); cases(); timeline();
+}
+
+$("search").oninput = $("show").onchange = $("tool").onchange = cases;
+$("clear").onclick = () => { $("search").value = $("show").value = $("tool").value = ""; pick = null; grid(); cases(); };
+$("print").onclick = () => print();
+$("open").onclick = () => $("file").click();
+$("file").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!valid(data)) throw 0;
+    start(data);
+    $("error").textContent = "";
+    $("notice").textContent = "";
+  } catch {
+    $("error").textContent = file.name + " is not a grantdiff 0.6 report. Create one with grantdiff check --format json.";
+  }
+};
+$("save").onclick = () => {
+  const link = el("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2) + "\n"], {type: "application/json"}));
+  link.download = "grantdiff-report.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+start(JSON.parse($("data").textContent));
+</script>
+</body>
+</html>

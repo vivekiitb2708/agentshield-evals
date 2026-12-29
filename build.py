@@ -1,7 +1,8 @@
 """Generate the static viewer data, example decisions and comparison table."""
 import json
 from pathlib import Path
-from grantdiff import PROFILES, RULES, simulate, cases, __version__
+
+from grantdiff import PROFILES, RULES, __version__, cases, simulate
 from grantdiff.extended import extended_cases
 
 runs = {name: simulate(name) for name in PROFILES}
@@ -18,7 +19,8 @@ data["cases"] = cases()
 data["version"] = __version__
 data["extended"] = extended_cases()[len(data["cases"]):]
 data["extraRuns"] = {}
-table += ["", "## Extended suite", "", "| Policy | Correct / 102 | Unsafe allows / 54 | False refusals / 48 |",
+table += ["", "## Extended suite", "",
+          "| Policy | Correct / 102 | Unsafe allows / 54 | False refusals / 48 |",
           "|---|---:|---:|---:|"]
 for name in PROFILES:
     run = simulate(name, extended_cases())
@@ -32,7 +34,7 @@ Path("docs/results.md").write_text(f"# Reference replay · v{__version__}\n\n"+"
 
 # Package the lab for offline review without a server or a repository clone.
 site = Path("site")
-html = (site / "index.html").read_text(encoding="utf8")
+html = (site / "lab.html").read_text(encoding="utf8")
 html = html.replace('<link rel="stylesheet" href="style.css">',
                     '<style>' + (site / "style.css").read_text(encoding="utf8") + '</style>')
 for name in ("data.js", "app.js"):

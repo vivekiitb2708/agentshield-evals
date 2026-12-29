@@ -1,8 +1,9 @@
-# Live example: the sample policy is checked, with a comment, when it or the tool changes.
+# Live example: a pull request that changes the sample policy or its tests is compared with main.
 name: Sample policy check
 on:
   pull_request:
-    paths: ["examples/support-bot/**", "grantdiff/**", action.yml, .github/workflows/policy.yml]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+    paths: ["examples/support-bot/**", "grantdiff/**", "scripts/action.sh", action.yml, .github/workflows/policy.yml]
 permissions:
   contents: read
   pull-requests: write
@@ -17,7 +18,17 @@ jobs:
         with:
           python-version: "3.12"
       - uses: ./
+        id: grantdiff
         with:
           cases: examples/support-bot/cases.json
           policy: examples/support-bot/policy.py:decide
+          gate: examples/support-bot/gate.json
+          compare-base: "true"
+          # Only people who can manage labels can accept easier tests. A new push needs a new label.
+          accept-weaker-tests: ${{ github.event.action != 'synchronize' && contains(github.event.pull_request.labels.*.name, 'permissions-approved') }}
           comment: "true"
+      - if: always() && steps.grantdiff.outputs.report
+        uses: actions/upload-artifact@v4
+        with:
+          name: grantdiff-report
+          path: ${{ steps.grantdiff.outputs.report }}

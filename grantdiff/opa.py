@@ -2,6 +2,8 @@
 
 Written against https://www.openpolicyagent.org/docs/cli (checked 2026-12-25), tested with OPA 1.23.3.
 """
+from __future__ import annotations
+
 import json
 import os
 import re
@@ -9,17 +11,19 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import Any
 
 # Replay must not touch the network or read the environment.
 BLOCKED = {"http.send", "net.lookup_ip_addr", "opa.runtime"}
 
 
-def command(args, **kw):
+def command(args: list[str], **kw: Any) -> subprocess.CompletedProcess[str]:
     return subprocess.run(args, capture_output=True, text=True, encoding="utf8", **kw)
 
 
-def run_opa(path, query, events, seconds):
-    if not Path(path).exists():
+def run_opa(path: Path, query: str, events: list[dict[str, Any]],
+            seconds: float) -> list[dict[str, Any]]:
+    if not path.name or not path.exists():
         raise ValueError(f"policy path '{path}' not found")
     if not re.fullmatch(r"data(\.[A-Za-z_][A-Za-z0-9_]*)+", query):
         raise ValueError(f"OPA query '{query}' should look like data.package.rule")
@@ -44,7 +48,7 @@ def run_opa(path, query, events, seconds):
         return [ask(args, event, seconds) for event in events]
 
 
-def ask(args, event, seconds):
+def ask(args: list[str], event: dict[str, Any], seconds: float) -> dict[str, Any]:
     try:
         done = command(args, input=json.dumps(event), timeout=seconds)
     except subprocess.TimeoutExpired:

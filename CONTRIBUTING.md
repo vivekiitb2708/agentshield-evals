@@ -1,7 +1,33 @@
-# Contributing a control
+# Contributing
 
-1. Describe a specific allowed operation and a closely matched forbidden operation.
-2. Add synthetic event pairs with explicit labels to `scripts/fixtures.py`. Keep existing IDs stable. Document any changed denominators in the study, builder, tests and README.
-3. Regenerate with `python scripts/fixtures.py` and `python build.py`. Update policy behavior separately from expected labels.
-4. Run `python -m unittest discover -s tests -v`. Include before and after error counts with the pull request.
-5. Keep integrations offline. Exclude credentials, real user records and live target details.
+The most useful contribution is an honest report from a real policy. [Tell us what happened](https://github.com/vivekiitb2708/agentshield-evals/issues/new?template=tried-it.yml), without customer data or private rules.
+
+## Set up
+
+```bash
+git clone https://github.com/vivekiitb2708/agentshield-evals.git
+cd agentshield-evals
+python -m venv .venv && . .venv/bin/activate
+python -m pip install -e ".[dev]"
+```
+
+## Before you open a pull request
+
+```bash
+python -m unittest discover -s tests
+ruff check .
+mypy
+python benchmark/run.py --check
+```
+
+OPA tests are skipped unless `opa` is on your PATH. If you change the report, the demos or the website, also run `python build.py`, `python scripts/demos.py` and `node scripts/check_site.js`, which needs Playwright.
+
+- Add a test that fails without your change. Include a case where the input is wrong.
+- A policy error must never count as a deny, and an unclear result must never pass.
+- Keep examples synthetic. Never commit credentials, real user records or live endpoints.
+- Keep the core free of required dependencies.
+- If a change makes the benchmark find more or fewer mistakes, run `python benchmark/run.py` and explain the difference.
+
+## The original lab
+
+The 102 built-in cases are published results. Keep their IDs, events and labels as they are. To add a control, describe one allowed and one closely matched forbidden operation, add the pair to `scripts/fixtures.py`, run it and `python build.py`, and give error counts before and after.

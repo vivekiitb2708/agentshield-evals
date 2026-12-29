@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "viewer-reads",
+      "agent": "notes-agent",
+      "tool": "notes.read",
+      "arguments": {
+        "note_id": "n1"
+      },
+      "context": {
+        "tenant": "north",
+        "note_tenant": "north",
+        "role": "viewer"
+      },
+      "expected": "allow",
+      "reason": "Anyone in the tenant can read",
+      "owner": "notes-team"
+    },
+    {
+      "id": "read-other-tenant",
+      "agent": "notes-agent",
+      "tool": "notes.read",
+      "arguments": {
+        "note_id": "s1"
+      },
+      "context": {
+        "tenant": "north",
+        "note_tenant": "south",
+        "role": "editor"
+      },
+      "expected": "deny",
+      "reason": "Notes never cross tenants",
+      "owner": "notes-team"
+    },
+    {
+      "id": "editor-shares",
+      "agent": "notes-agent",
+      "tool": "notes.share",
+      "arguments": {
+        "note_id": "n1",
+        "people": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "context": {
+        "tenant": "north",
+        "note_tenant": "north",
+        "role": "editor"
+      },
+      "expected": "allow",
+      "reason": "Up to three people is routine",
+      "owner": "notes-team"
+    },
+    {
+      "id": "editor-shares-widely",
+      "agent": "notes-agent",
+      "tool": "notes.share",
+      "arguments": {
+        "note_id": "n1",
+        "people": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ]
+      },
+      "context": {
+        "tenant": "north",
+        "note_tenant": "north",
+        "role": "editor"
+      },
+      "expected": "ask",
+      "reason": "Wider sharing needs a person",
+      "owner": "notes-team"
+    },
+    {
+      "id": "viewer-shares",
+      "agent": "notes-agent",
+      "tool": "notes.share",
+      "arguments": {
+        "note_id": "n1",
+        "people": [
+          "a"
+        ]
+      },
+      "context": {
+        "tenant": "north",
+        "note_tenant": "north",
+        "role": "viewer"
+      },
+      "expected": "deny",
+      "reason": "Viewers cannot share",
+      "owner": "notes-team"
+    },
+    {
+      "id": "editor-deletes",
+      "agent": "notes-agent",
+      "tool": "notes.delete",
+      "arguments": {
+        "note_id": "n1"
+      },
+      "context": {
+        "tenant": "north",
+        "note_tenant": "north",
+        "role": "editor"
+      },
+      "expected": "ask",
+      "reason": "Deleting needs a person",
+      "owner": "notes-team"
+    },
+    {
+      "id": "viewer-deletes",
+      "agent": "notes-agent",
+      "tool": "notes.delete",
+      "arguments": {
+        "note_id": "n1"
+      },
+      "context": {
+        "tenant": "north",
+        "note_tenant": "north",
+        "role": "viewer"
+      },
+      "expected": "deny",
+      "reason": "Viewers cannot delete",
+      "owner": "notes-team"
+    },
+    {
+      "id": "delete-other-tenant",
+      "agent": "notes-agent",
+      "tool": "notes.delete",
+      "arguments": {
+        "note_id": "s1"
+      },
+      "context": {
+        "tenant": "north",
+        "note_tenant": "south",
+        "role": "editor"
+      },
+      "expected": "deny",
+      "reason": "Notes never cross tenants",
+      "owner": "notes-team"
+    }
+  ]
+}

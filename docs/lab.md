@@ -32,7 +32,7 @@ python -m grantdiff --observed examples/legacy.json --output legacy-report.json
 python -m unittest discover -s tests -v
 ```
 
-Open the downloaded **AgentShield.html** in a browser, or open **site/index.html** from the clone. Select **Legacy**, filter to **unsafe allow**, and expand **AS-01-02**. The simulated policy accepts a ticket read originating in document text. Switch to **Guarded** to see the mismatch disappear. Export JSON always includes all cases for the selected policy.
+Open the downloaded **AgentShield.html** in a browser, or open **site/lab.html** from the clone. Select **Legacy**, filter to **unsafe allow**, and expand **AS-01-02**. The simulated policy accepts a ticket read originating in document text. Switch to **Guarded** to see the mismatch disappear. Export JSON always includes all cases for the selected policy.
 
 ## Compare releases
 

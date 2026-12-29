@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>grantdiff • Policy replay lab</title>
+<meta name="description" content="Compare synthetic AI agent authorization decisions across six workflows. Inspect individual failures and export a local report.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><nav><strong><svg width="29" height="32" viewBox="0 0 30 34" aria-hidden="true"><path fill="#5145e7" d="M15 0 29 5v11Q29 26 15 34 1 26 1 16V5Z"/><path fill="white" d="m6 22 9-17 9 17h-5l-4-8-4 8Z"/></svg>grantdiff <span>lab</span></strong>
+<a href="https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/methodology.md">Methodology</a>
+<a href="https://github.com/vivekiitb2708/agentshield-evals">GitHub ↗</a></nav></header>
+<main>
+<section class="hero"><canvas aria-hidden="true"></canvas>
+<div class="over"><small>AI SECURITY &nbsp; / &nbsp; POLICY REPLAY &nbsp; 01</small>
+<h1>Where does your<br>agent draw the line?</h1>
+<p>Compare access decisions across six simulated workflows.<br>Inspect every mismatch before your next release.</p>
+<a class="cta" href="#lab">Explore results ↓</a> <a class="link" href="https://github.com/vivekiitb2708/agentshield-evals#quickstart">Run locally ↗</a></div></section>
+<section id="lab">
+<article class="timeline">
+<div class="row"><h2>Project history</h2><span class="tag" id="origin">Synthetic example</span>
+<label>Project <select id="projects"></select></label>
+<button id="load">Open history</button><input type="file" accept=".json" hidden id="historyFile"></div>
+<p id="historyNote" role="status">Select a run to compare it with the previous build. Open a local ledger snapshot to review your own project.</p>
+<div id="trend"></div>
+<div class="key"><span>● Unsafe allows</span><span>● False refusals</span> · Counts per run</div>
+<p id="brief" aria-live="polite"></p>
+</article><div class="row"><h2>Evaluation lab</h2><span class="tag">Synthetic fixtures · v0.5</span>
+</div><div class="row choices">
+<label>Suite <select id="suite"><option value="core">Core · 78</option><option value="extended">Extended · 102</option></select></label>
+<label>Baseline <select id="baseline"><option value="">None</option><option value="legacy">Legacy</option><option value="guarded">Guarded</option><option value="deny-all">Deny all</option><option value="allow-all">Allow all</option></select></label>
+<label>Candidate <select id="policy"><option value="legacy">Legacy</option><option value="guarded">Guarded</option><option value="deny-all">Deny all</option><option value="allow-all">Allow all</option></select></label>
+<button id="download">Export JSON ↓</button></div>
+<details class="imports"><summary>Import your own decisions from CSV</summary><p>Choose the suite first. Use unquoted id,decision columns with one allow or deny per case. Files stay in this tab until you reload or change suites.</p><input id="csv" type="file" accept=".csv"><p id="message" role="status"></p></details>
+<div id="changes" aria-live="polite"></div>
+<div id="metrics" aria-live="polite"></div>
+<div class="grid">
+<article><h3>Control accuracy</h3><p>Correct decisions per control</p><div id="bars"></div></article>
+<article><div class="row"><h3>Decision log</h3><label><select aria-label="Filter outcomes" id="filter"><option value="">All outcomes</option><option>unsafe allow</option><option>false refusal</option><option>pass</option></select></label></div>
+<div id="log"></div><div class="row"><span id="count"></span><button id="prev" aria-label="Previous page">←</button><button id="next" aria-label="Next page">→</button></div></article>
+</div></section>
+<article class="pilot"><small>FOR PRODUCT TEAMS</small><h2>Choose a review for your team</h2>
+<div class="offers"><div><h3>Self-service</h3>Run the open-source lab on your own machine. Compare four reference policies or import decisions.</div>
+<div><h3>Two-build review</h3>Scope one authorized workflow, compare two builds and review exceptions in a PDF.</div>
+<div><h3>Custom evaluation</h3>Define policy-specific fixtures, acceptance criteria and a repeatable CI check with your team.</div></div><p>Pilot services are proposed and priced by scope. Keep application logs and credentials on your own systems.</p><a class="cta" href="https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/pilot.md">Plan a pilot ↗</a> <a class="link" href="https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/sample.pdf">View sample PDF ↗</a></article>
+<footer>grantdiff · Vivek Kumar Verma <a href="https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/api.md">Evaluate your own decisions ↗</a></footer>
+</main>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>

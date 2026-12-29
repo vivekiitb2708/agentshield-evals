@@ -1,5 +1,7 @@
 import importlib.util
 import json
+import os
+import py_compile
 import subprocess
 import sys
 import tempfile
@@ -144,3 +146,21 @@ class ScoringTests(TempCase):
         proc = subprocess.run([sys.executable, "-m", "grantdiff", "check", "--cases", str(cases),
                                "--policy", "nope"], capture_output=True)
         self.assertEqual(proc.returncode, 2)
+
+
+class FreshSourceTests(TempCase):
+    def test_a_quick_edit_is_never_scored_from_a_stale_cache(self):
+        # Python trusts a compiled copy when the size and the second match.
+        path = self.base / "p.py"
+        for number in (1, 2):
+            path.write_text(f"def decide(e): return ('allow', 'ask', 'deny')[{number}]\n")
+            os.utime(path, (1_700_000_000, 1_700_000_000))
+            if number == 1:
+                py_compile.compile(str(path))
+            answer, = run(f"{path}:decide", [{}])
+            self.assertEqual(answer, {"decision": ("allow", "ask", "deny")[number]})
+
+    def test_no_cache_is_left_behind(self):
+        self.write("helper.py", "ANSWER = 'deny'\n")
+        run(self.policy("from helper import ANSWER\ndef decide(e): return ANSWER\n"), [{}])
+        self.assertFalse((self.base / "__pycache__").exists())

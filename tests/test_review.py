@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from grantdiff.review import prepare, score
 from grantdiff.ledger import fixtures
+from grantdiff.review import prepare, score
 
 
 class ReviewTests(unittest.TestCase):
