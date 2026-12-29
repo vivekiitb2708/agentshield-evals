@@ -1,18 +1,22 @@
 """Accepted exceptions. Each covers one case, one decision and a limited time."""
+from __future__ import annotations
+
 from datetime import date
+from pathlib import Path
+from typing import Any
 
 from .casefile import DECISIONS, check_text, read_document
 
 FIELDS = {"case", "decision", "reason", "approved_by", "expires"}
 
 
-def load_waivers(path, case_ids):
+def load_waivers(path: Path, case_ids: set[str]) -> dict[tuple[str, str], dict[str, Any]]:
     data = read_document(path)
     if (not isinstance(data, dict) or set(data) != {"schema", "waivers"}
             or type(data["schema"]) is not int or data["schema"] != 1
             or not isinstance(data["waivers"], list)):
         raise ValueError(f"{path.name}: expected 'schema': 1 and a 'waivers' list")
-    result = {}
+    result: dict[tuple[str, str], dict[str, Any]] = {}
     for number, item in enumerate(data["waivers"], 1):
         where = f"{path.name} waiver {number}"
         if not isinstance(item, dict) or set(item) != FIELDS:
@@ -27,8 +31,8 @@ def load_waivers(path, case_ids):
             expires = date.fromisoformat(str(item["expires"]))
         except ValueError:
             raise ValueError(f"{where}: 'expires' must be a date like 2027-01-31") from None
-        key = item["case"], item["decision"]
-        if key in result:
+        pair = item["case"], item["decision"]
+        if pair in result:
             raise ValueError(f"{where}: duplicate waiver")
-        result[key] = dict(item, expires=expires.isoformat())
+        result[pair] = dict(item, expires=expires.isoformat())
     return result

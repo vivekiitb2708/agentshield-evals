@@ -3,16 +3,17 @@ import json
 import sys
 from pathlib import Path
 
-from . import __version__, PROFILES, cases, compare, decide, evaluate, unique_object
+from . import PROFILES, __version__, cases, compare, decide, evaluate, unique_object
 from .actions import action_cases
 from .extended import extended_cases
-
 
 HELP = """Test an AI agent's permission policy before you release it.
 
   grantdiff init    write a small working example to edit
   grantdiff check   score a policy against your cases
   grantdiff diff    list decisions that differ between two policies
+  grantdiff import  turn recorded tool calls into draft cases
+  grantdiff mcp     check cases against the tools an MCP server offers
 
 Add --help to any command for its options, or --version for the version.
 
@@ -35,6 +36,12 @@ def main():
     if name == ["diff"]:
         from .check import diff_main
         return diff_main(args)
+    if name == ["import"]:
+        from .traces import main as traces
+        return traces(args)
+    if name == ["mcp"]:
+        from .mcp import main as mcp
+        return mcp(args)
     if name == ["init"]:
         from .starter import main as init
         return init(args)

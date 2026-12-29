@@ -1,5 +1,9 @@
 name: grantdiff policy check
-description: Replay your agent's permission cases against its policy and fail on unsafe or blocking changes
+author: Vivek Kumar Verma
+description: Test an AI agent's permission policy in pull requests and block unsafe changes
+branding:
+  icon: shield
+  color: purple
 inputs:
   cases:
     description: Case file
@@ -7,15 +11,37 @@ inputs:
   policy:
     description: policy.py:function or opa:policy.rego#data.package.rule
     required: true
+  compare-base:
+    description: Set to true to compare with the policy and cases on the pull request's base branch
+    default: "false"
+  accept-weaker-tests:
+    description: Set to true only when a reviewer accepted removed or loosened cases, for example from a label
+    default: "false"
+  gate:
+    description: Release rules file
+    default: ""
   baseline:
-    description: Earlier policy. Fail only on new mistakes
+    description: Earlier policy file. Fail only on new mistakes. Cannot be used with compare-base
     default: ""
   waivers:
     description: Waiver file
     default: ""
+  report:
+    description: Folder for report.json, report.md and report.html
+    default: ""
   comment:
     description: Set to true to post the summary as a pull request comment. Needs pull-requests write permission
     default: "false"
+outputs:
+  result:
+    description: passed, failed or error
+    value: ${{ steps.check.outputs.result }}
+  unsafe-allows:
+    description: Number of unsafe allows, or empty if the check could not run
+    value: ${{ steps.check.outputs.unsafe-allows }}
+  report:
+    description: Folder that holds the reports
+    value: ${{ steps.check.outputs.report }}
 runs:
   using: composite
   steps:
@@ -23,36 +49,20 @@ runs:
       env:
         ACTION_PATH: ${{ github.action_path }}
       run: python -m pip install --quiet --disable-pip-version-check "${ACTION_PATH}[yaml]"
-    - shell: bash
+    - id: check
+      shell: bash
       env:
+        ACTION_PATH: ${{ github.action_path }}
         CASES: ${{ inputs.cases }}
         POLICY: ${{ inputs.policy }}
+        COMPARE_BASE: ${{ inputs.compare-base }}
+        ACCEPT_WEAKER: ${{ inputs.accept-weaker-tests }}
+        GATE: ${{ inputs.gate }}
         BASELINE: ${{ inputs.baseline }}
         WAIVERS: ${{ inputs.waivers }}
+        REPORT: ${{ inputs.report }}
         COMMENT: ${{ inputs.comment }}
         PR: ${{ github.event.pull_request.number }}
+        BASE_BRANCH: ${{ github.base_ref }}
         GH_TOKEN: ${{ github.token }}
-      run: |
-        set +e
-        args=(--cases "$CASES" --policy "$POLICY" --format markdown --output "$RUNNER_TEMP/grantdiff.md")
-        if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
-        if [ -n "$WAIVERS" ]; then args+=(--waivers "$WAIVERS"); fi
-        rm -f "$RUNNER_TEMP/grantdiff.md"
-        env -u GH_TOKEN grantdiff check "${args[@]}"
-        code=$?
-        if [ -f "$RUNNER_TEMP/grantdiff.md" ]; then
-          cat "$RUNNER_TEMP/grantdiff.md" | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ "$COMMENT" = "true" ] && [ -n "$PR" ]; then
-            marker="<!-- grantdiff -->"
-            { echo "$marker"; cat "$RUNNER_TEMP/grantdiff.md"; } > "$RUNNER_TEMP/grantdiff-comment.md"
-            old=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
-              --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)
-            if [ -n "$old" ]; then
-              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$old" -F "body=@$RUNNER_TEMP/grantdiff-comment.md" --silent
-            else
-              gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F "body=@$RUNNER_TEMP/grantdiff-comment.md" --silent
-            fi
-            if [ $? -ne 0 ]; then echo "::warning::Could not post the grantdiff comment. The summary is on the run page."; fi
-          fi
-        fi
-        exit $code
+      run: bash "$ACTION_PATH/scripts/action.sh"

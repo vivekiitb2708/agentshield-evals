@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from grantdiff.ledger import open_ledger, record, read_map, history, retrieve
+from grantdiff.ledger import history, open_ledger, read_map, record, retrieve
 from grantdiff.workspace import project_path, snapshot
 
 

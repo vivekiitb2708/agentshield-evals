@@ -90,8 +90,8 @@ class LocalApiTests(unittest.TestCase):
         self.assertEqual(self.request("POST", "/v1/evaluate", data), (200, simulate("legacy")))
 
     def test_extended_api(self):
-        from grantdiff.extended import extended_cases
         from grantdiff import decide
+        from grantdiff.extended import extended_cases
 
         code, events = self.request("GET", "/v2/events")
         self.assertEqual((code, len(events)), (200, 102))

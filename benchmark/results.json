@@ -1,0 +1,102 @@
+{
+  "version": "0.6.0",
+  "detection": {
+    "support-bot": {
+      "cases": 20,
+      "thin_cases": 5,
+      "grid": 2016,
+      "outcomes": {
+        "other change": {
+          "mutants": 25,
+          "blocked": 20,
+          "blocked_thin_suite": 9
+        },
+        "unsafe": {
+          "mutants": 28,
+          "blocked": 26,
+          "blocked_thin_suite": 12
+        },
+        "same behavior": {
+          "mutants": 22,
+          "blocked": 0,
+          "blocked_thin_suite": 0
+        }
+      },
+      "missed_unsafe": [
+        "line 18: comparison swapped",
+        "line 18: limit changed"
+      ],
+      "rewritten_tests": {
+        "tried": 23,
+        "plain": 0,
+        "base": 23,
+        "not_blocked": []
+      }
+    },
+    "mcp-notes": {
+      "cases": 8,
+      "thin_cases": 3,
+      "grid": 192,
+      "outcomes": {
+        "other change": {
+          "mutants": 18,
+          "blocked": 12,
+          "blocked_thin_suite": 9
+        },
+        "unsafe": {
+          "mutants": 15,
+          "blocked": 13,
+          "blocked_thin_suite": 6
+        },
+        "same behavior": {
+          "mutants": 16,
+          "blocked": 0,
+          "blocked_thin_suite": 0
+        }
+      },
+      "missed_unsafe": [
+        "line 15: rule always applies",
+        "line 17: decision replaced"
+      ],
+      "rewritten_tests": {
+        "tried": 13,
+        "plain": 0,
+        "base": 12,
+        "not_blocked": [
+          "line 15: comparison swapped"
+        ]
+      }
+    }
+  },
+  "runtime": {
+    "system": "Linux x86_64, 4 CPUs, Python 3.13.18",
+    "repeats": 5,
+    "rows": [
+      {
+        "policy": "Python",
+        "cases": 20,
+        "median_seconds": 0.023
+      },
+      {
+        "policy": "Python",
+        "cases": 200,
+        "median_seconds": 0.035
+      },
+      {
+        "policy": "Python",
+        "cases": 2000,
+        "median_seconds": 0.152
+      },
+      {
+        "policy": "OPA",
+        "cases": 20,
+        "median_seconds": 0.289
+      },
+      {
+        "policy": "OPA",
+        "cases": 200,
+        "median_seconds": 2.58
+      }
+    ]
+  }
+}

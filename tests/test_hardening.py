@@ -10,8 +10,7 @@ from unittest import mock
 from grantdiff import PROFILES, cases, decide, fingerprint, simulate
 from grantdiff.actions import action_cases
 from grantdiff.extended import extended_cases
-from grantdiff.ledger import (LEGACY_LABELS, fixtures, history, open_ledger, read_map,
-                                record, retrieve)
+from grantdiff.ledger import LEGACY_LABELS, fixtures, history, open_ledger, read_map, record, retrieve
 from grantdiff.review import prepare, score
 from grantdiff.workspace import snapshot
 

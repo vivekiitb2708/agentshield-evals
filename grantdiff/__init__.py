@@ -1,9 +1,9 @@
-"""Offline evaluation of recorded authorization decisions."""
+"""Test agent permission policies offline. `verify` is the main entry point."""
 import hashlib
 import json
 from importlib.resources import files
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 PROFILES = ("guarded", "legacy", "deny-all", "allow-all")
 RULES = {
     "workflow": "The workflow condition shown in the case title must hold",
@@ -115,10 +115,16 @@ def compare(baseline, candidate, suite=None):
     before = evaluate(baseline, suite)
     after = evaluate(candidate, suite)
     changes = {"improved": [], "regressed": [], "unresolved": [], "stable": []}
-    for old, new in zip(before["rows"], after["rows"]):
+    for old, new in zip(before["rows"], after["rows"], strict=False):
         if old["status"] == "pass":
             key = "stable" if new["status"] == "pass" else "regressed"
         else:
             key = "improved" if new["status"] == "pass" else "unresolved"
         changes[key].append(new["id"])
     return {**after, "changes": changes}
+
+
+from .release import verify  # noqa: E402  (needs the names above)
+
+__all__ = ["PROFILES", "RULES", "cases", "compare", "decide", "evaluate", "fingerprint",
+           "simulate", "unique_object", "verify", "check_event"]

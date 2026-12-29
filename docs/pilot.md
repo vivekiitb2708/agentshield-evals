@@ -1,5 +1,7 @@
 # Two-build policy review
 
+> This pilot uses the built-in synthetic events of the original lab. To test **your own policy** in CI, start with the [quickstart](quickstart.md) instead.
+
 A small pilot for a product team changing an agent's authorization logic. Choose one policy owner and a reviewer who did not implement the change. Agree on the business rules before reviewing results.
 
 **Deliverables** include a [sample decision review](sample.pdf), machine-readable evidence, a change list and a follow-up replay. The sample deliberately switches from Guarded to Legacy to show 42 new errors. All examples use synthetic decisions.

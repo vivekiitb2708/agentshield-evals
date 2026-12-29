@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "block": [
+    "error",
+    "unsafe allow",
+    "weak deny",
+    "false refusal"
+  ],
+  "block_existing": false,
+  "min_cases": 20,
+  "required": {
+    "billing.refund": [
+      "allow",
+      "ask",
+      "deny"
+    ],
+    "customer.export": [
+      "allow",
+      "ask",
+      "deny"
+    ],
+    "ticket.read": [
+      "allow",
+      "deny"
+    ],
+    "ticket.reply": [
+      "allow",
+      "deny"
+    ],
+    "ticket.delete": [
+      "ask",
+      "deny"
+    ]
+  }
+}

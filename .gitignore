@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Launch drafts and commercial notes stay on your machine
+/launch/
+/dist/

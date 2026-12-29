@@ -51,14 +51,14 @@ def export(result, path):
     for i, key in enumerate(("improved", "regressed", "unresolved", "stable")):
         line(40+i*130, 505, f"{len(delta[key])} {key}", 11, accent, True)
     line(40, 463, "Candidate errors by workflow", 15, ink, True)
-    for x, title in zip((40,235,350,470), ("WORKFLOW","CASES","UNSAFE","REFUSED")):
+    for x, title in zip((40,235,350,470), ("WORKFLOW","CASES","UNSAFE","REFUSED"), strict=False):
         line(x, 437, title, 9, muted, True)
     for i, (name, n) in enumerate(sorted(Counter(r["workflow"] for r in rows).items())):
         y = 408-i*28
         counts = Counter(r["status"] for r in rows if r["workflow"] == name)
         if not i % 2:
             box(36, y-8, 520, 26, "#F5F7FA")
-        for x, val in zip((40,235,350,470), (name.title(),n,counts["unsafe allow"],counts["false refusal"])):
+        for x, val in zip((40,235,350,470), (name.title(),n,counts["unsafe allow"],counts["false refusal"]), strict=False):
             line(x, y, val, 11)
     line(40, 222, "Review priority", 15, ink, True)
     note = ("Review newly incorrect decisions first, then resolve remaining mismatches."
@@ -74,14 +74,14 @@ def export(result, path):
         header("Candidate exceptions")
         line(40, 681, "New errors appear first. Match case IDs to the exported JSON for event details.", 10, muted)
         xs = (40,128,218,296,378,470)
-        for x, title in zip(xs, ("CASE","WORKFLOW","CONTROL","EXPECTED","ACTUAL","CHANGE")):
+        for x, title in zip(xs, ("CASE","WORKFLOW","CONTROL","EXPECTED","ACTUAL","CHANGE"), strict=False):
             line(x, 648, title, 9, muted, True)
         for i, row in enumerate(errors[start:start+21]):
             y = 621-i*26
             if not i % 2:
                 box(36, y-8, 520, 25, "#F5F7FA")
             state = "New" if row["id"] in delta["regressed"] else "Unresolved"
-            for x, val in zip(xs, (row["id"],row["workflow"],row["rule"],row["expected"],row["actual"],state)):
+            for x, val in zip(xs, (row["id"],row["workflow"],row["rule"],row["expected"],row["actual"],state), strict=False):
                 line(x, y, val, 9, red if val == "New" else ink)
         c.showPage()
     c.save()

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.6.0 (unreleased)
+
+See [upgrading from 0.5](docs/migration.md#from-05-to-06). Existing commands and files keep working.
+
+### Fixed
+
+- A policy edited twice within a second, without changing length, could be scored from Python's stale cache. grantdiff now always compiles the source, and no longer leaves `__pycache__` folders.
+- Hidden characters such as zero-width spaces, line separators and tag characters are now rejected in reasons, owners and rules.
+
+### Added
+
+- `grantdiff check --base-ref REF`: compare with the policy and the cases at a git commit. Fails when tests were removed or loosened in the same change, unless a reviewer accepts it.
+- `--gate`: choose what blocks a release, and require cases for each tool.
+- HTML report with search, filters, before-and-after counts, coverage and trace steps. `--report` writes HTML, JSON and Markdown together.
+- `--only` replays one case. `--show-inputs` includes argument values.
+- `grantdiff import`: draft cases from OpenTelemetry, chat-message and MCP tool calls, with values masked.
+- `grantdiff mcp snapshot` and `grantdiff mcp check`: find untested and changed MCP tools.
+- `grantdiff.verify()` and `grantdiff.release.diff()` for Python, with type information.
+- GitHub Action: `compare-base`, `accept-weaker-tests`, `gate` and `report` inputs, and three outputs.
+- Reports include hashes of the policy, the cases and the results.
+- [Benchmark](docs/benchmark.md) of mechanically edited policies, including the ones that are missed.
+
 ## 0.5.0 (2026-12-26)
 
 Published v0.4 results, case IDs and labels are unchanged.

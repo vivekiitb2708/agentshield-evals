@@ -10,7 +10,7 @@ from grantdiff import PROFILES, simulate
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=shutil.which("google-chrome"))
     tab = browser.new_page(viewport={"width": 1350, "height": 1050})
-    tab.goto(Path("site/index.html").resolve().as_uri())
+    tab.goto(Path("site/lab.html").resolve().as_uri())
     tab.wait_for_selector("summary")
     tab.screenshot(path="dashboard.png")
     for profile in PROFILES:

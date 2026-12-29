@@ -1,4 +1,6 @@
 """Write a small working example to edit."""
+from __future__ import annotations
+
 import argparse
 from pathlib import Path
 
@@ -48,7 +50,7 @@ CASES = '''{
 '''
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="grantdiff init", description=__doc__)
     parser.add_argument("folder", nargs="?", type=Path, default=Path("permission-tests"))
     folder = parser.parse_args(argv).folder

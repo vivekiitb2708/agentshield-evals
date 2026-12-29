@@ -1,18 +1,25 @@
 """Load and validate a team's own case file."""
+from __future__ import annotations
+
 import json
 import re
+from pathlib import Path
+from typing import Any, NoReturn
 
 from . import unique_object
 
 DECISIONS = ("allow", "ask", "deny")
-CASE_FIELDS = {"id", "agent", "tool", "arguments", "context", "expected", "reason", "owner", "rule"}
+CASE_FIELDS = {"id", "agent", "tool", "arguments", "context", "expected", "reason", "owner", "rule",
+               "trace"}
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,199}")
 
-# Control codes except tab and newline, and characters that reorder displayed text.
-HIDDEN = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
+# Control codes except tab and newline, text that is invisible or reorders what is displayed.
+# Joiners (U+200C, U+200D) stay allowed: several languages need them.
+HIDDEN = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u061c\u200b\u200e\u200f\u2028-\u202e"
+                    "\u2060-\u206f\ufeff\U000e0000-\U000e007f]")
 
 
-def read_document(path):
+def read_document(path: Path) -> Any:
     """Read JSON, or YAML when the optional dependency is installed."""
     text = path.read_text("utf-8-sig")
     if path.suffix.lower() == ".json":
@@ -32,7 +39,7 @@ def read_document(path):
     class Loader(yaml.SafeLoader):
         pass
 
-    def mapping(loader, node):
+    def mapping(loader: Any, node: Any) -> Any:
         seen = set()
         for key, _ in node.value:
             if not isinstance(key, yaml.ScalarNode):
@@ -53,8 +60,7 @@ def read_document(path):
         raise ValueError(f"{path.name}{where}: invalid YAML") from None
 
 
-
-def check_text(value, where, key):
+def check_text(value: object, where: str, key: str) -> None:
     """Require readable text. Hidden control codes could forge or hide report lines."""
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{where}: '{key}' must be non-empty text")
@@ -62,11 +68,20 @@ def check_text(value, where, key):
         raise ValueError(f"{where}: '{key}' contains hidden control characters")
 
 
-def _constant(value):
+def _constant(value: str) -> NoReturn:
     raise ValueError(f"{value} is not valid JSON")
 
 
-def load_cases(path, labels=True):
+def check_trace(value: object, where: str) -> None:
+    """Optional position in an imported trace: which run, which step, and when."""
+    if (not isinstance(value, dict) or not {"id", "step"} <= set(value) <= {"id", "step", "at_ms"}
+            or not isinstance(value["id"], str) or not NAME.fullmatch(value["id"])
+            or type(value["step"]) is not int or value["step"] < 1
+            or type(value.get("at_ms", 0)) is not int or value.get("at_ms", 0) < 0):
+        raise ValueError(f"{where}: 'trace' needs an 'id' and a 'step' from 1, and may have 'at_ms'")
+
+
+def load_cases(path: Path, labels: bool = True) -> list[dict[str, Any]]:
     """Return validated cases. With labels=False, 'expected' may be missing."""
     data = read_document(path)
     if not isinstance(data, dict) or set(data) != {"schema", "cases"}:
@@ -76,7 +91,7 @@ def load_cases(path, labels=True):
     if not isinstance(data["cases"], list) or not data["cases"]:
         raise ValueError(f"{path.name}: 'cases' must be a non-empty list")
     seen = set()
-    result = []
+    result: list[dict[str, Any]] = []
     for number, case in enumerate(data["cases"], 1):
         where = f"{path.name} case {number}"
         if not isinstance(case, dict):
@@ -106,7 +121,7 @@ def load_cases(path, labels=True):
         if "expected" in case:
             if case["expected"] not in DECISIONS:
                 raise ValueError(f"{where}: 'expected' must be allow, ask or deny")
-            required = ("reason", "owner")
+            required: tuple[str, ...] = ("reason", "owner")
         elif labels:
             raise ValueError(f"{where}: 'expected' is required")
         else:
@@ -114,11 +129,13 @@ def load_cases(path, labels=True):
         for key in ("reason", "owner", "rule"):
             if key in required or key in case:
                 check_text(case.get(key), where, key)
+        if "trace" in case:
+            check_trace(case["trace"], where)
         result.append(dict(case, arguments=case.get("arguments", {}),
                            context=case.get("context", {})))
     return result
 
 
-def event(case):
+def event(case: dict[str, Any]) -> dict[str, Any]:
     """The policy's view of a case. The expected answer is never included."""
     return {key: case[key] for key in ("agent", "tool", "arguments", "context")}
