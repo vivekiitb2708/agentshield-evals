@@ -41,7 +41,7 @@ jobs:
     permissions:
       id-token: write   # lets PyPI verify this workflow, so no password or token is stored
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: release
           path: dist
