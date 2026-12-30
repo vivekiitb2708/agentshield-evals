@@ -53,7 +53,7 @@ See the [full workflow](https://github.com/vivekiitb2708/agentshield-evals/blob/
 
 ## Works with
 
-- **Policies** in Python or [OPA](https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/cases.md#opa-policy). Any framework can use it if you can call its permission check from a function.
+- **Policies** in Python or [OPA](https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/cases.md#opa-policy). Any framework can use it if you can call its permission check from a function. There are [recipes](https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/frameworks.md) for LangChain, OpenAI Agents SDK, Google ADK, Pydantic AI, Claude Agent SDK, CrewAI and rules written in TypeScript.
 - **[MCP servers](https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/mcp.md)**: find tools with no test, and tool definitions that changed since you approved them.
 - **[Recorded traces](https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/traces.md)**: turn OpenTelemetry, chat-message or MCP tool calls into draft cases. Values are masked by default and no tool is run.
 - **[Python](https://github.com/vivekiitb2708/agentshield-evals/blob/main/docs/python.md)**: call `verify()` from your own tests.

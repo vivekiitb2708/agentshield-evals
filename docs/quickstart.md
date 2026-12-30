@@ -10,6 +10,8 @@ grantdiff init
 grantdiff check --cases permission-tests/cases.json --policy permission-tests/policy.py:decide
 ```
 
+If your terminal does not find `grantdiff`, use `python -m grantdiff` instead.
+
 You should see `3 of 3 decisions correct` and `PASSED`.
 
 ## 2. Save it as the reviewed version
@@ -57,5 +59,6 @@ Add `--report out` to any check, then open `out/report.html` in a browser.
 ## Next
 
 - [Connect your own policy and write cases](cases.md)
+- [Use it with LangChain, OpenAI Agents, Google ADK, Pydantic AI, Claude Agent SDK or CrewAI](frameworks.md)
 - [Add it to pull requests](cases.md#in-a-pull-request)
 - [Draft cases from recorded tool calls](traces.md)

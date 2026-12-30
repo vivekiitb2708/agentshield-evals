@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- [Recipes](docs/frameworks.md) for testing the approval rules of six agent frameworks, and rules written in TypeScript.
+- lockwalk and Custos in the [comparison](docs/comparison.md).
+- What to do when the `grantdiff` command is not found.
+
 ## 0.6.0 (2026-12-29)
 
 See [upgrading from 0.5](docs/migration.md#from-05-to-06). Existing commands and files keep working.

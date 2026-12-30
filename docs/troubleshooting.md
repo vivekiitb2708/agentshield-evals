@@ -2,6 +2,7 @@
 
 | Message or symptom | What to do |
 |---|---|
+| `grantdiff` is not recognized, or command not found | The install folder is not on your PATH. Use `python -m grantdiff` instead of `grantdiff`, with the same `python` that ran pip |
 | `cannot load policy: ModuleNotFoundError` | grantdiff uses the Python it was installed with. Install it in the same environment as your agent |
 | `policy raised KeyError at policy.py line 7` | The case lacks a field your policy reads. Error text is left out because it can hold argument values |
 | `policy timed out after 5 s` | Raise `--timeout`. A policy that calls a network service will make results change from run to run |

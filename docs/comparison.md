@@ -1,6 +1,6 @@
 # How grantdiff compares
 
-Checked 2026-12-29. **Read** means the project's own documentation or source was read. **Search** means only a search summary was available, so check it yourself before relying on it. Products change quickly. Corrections are welcome.
+Checked 2026-12-30. **Read** means the project's own documentation or source was read. **Search** means only a search summary was available, so check it yourself before relying on it. Products change quickly. Corrections are welcome.
 
 ## Short answer
 
@@ -10,6 +10,7 @@ Checked 2026-12-29. **Read** means the project's own documentation or source was
 | Attack an agent through its prompts | promptfoo or another red-team tool |
 | Find malicious or changed MCP tools on a machine | Snyk Agent Scan |
 | Prove a property of a Cedar policy for every request | Cedar's analysis tools |
+| Find agent tools that no permission test covers, or tools that run after a deny | lockwalk |
 | Block a pull request that loosens an agent's permissions, for policies in Python or Rego | grantdiff |
 
 ## Observability and evaluation platforms
@@ -30,6 +31,8 @@ You can build a permission check on most of these with a custom scorer. grantdif
 |---|---|---|---|
 | promptfoo | Runs locally and in CI. Assertions on tool use, tool arguments and tool order. Red-team plugins for role and object access | The closest general tool. It tests an agent's behavior, usually with a model in the loop. A custom provider could call a policy directly, but we found no comparison of two policy versions or of changed tests | [Read](https://github.com/promptfoo/promptfoo/blob/main/site/docs/configuration/expected-outputs/deterministic.md), plugins by [search](https://www.promptfoo.dev/docs/red-team/plugins/rbac/) |
 | Snyk Agent Scan | Finds risky MCP servers and skills, with a CI mode | Judges the tools, not your authorization rules. Sends tool names and descriptions to Snyk for analysis. Much better than grantdiff at spotting malicious descriptions | [Read](https://github.com/snyk/agent-scan) |
+| lockwalk | Tests an agent's permissions against a written spec, for any policy engine you connect. Finds tools without a test, tools that ran after a deny, and unplanned routes between agents | **The closest tool we found**, and broader than grantdiff. Its `diff` compares two reports but does not decide pass or fail, and its example pull request check does not ask the policy engine. grantdiff runs the old and new policy on each pull request and fails on tests loosened with it | [Read](https://github.com/AluminumShark/lockwalk) |
+| Custos | Permission layer for agents. `custos audit replay` runs recorded calls against a new Custos policy and counts changed decisions | Only for Custos policies. The replay exits 0 however many decisions changed | [Read](https://github.com/Taki-chiasf/Custos) |
 | agent-policy-pack | Small set of Cedar rules for agent tool calls, with tests | A policy to adopt, not a way to compare versions | [Read](https://github.com/bharat-mukheja/agent-policy-pack) |
 
 ## Policy engines
@@ -61,7 +64,7 @@ The [OWASP AI Agent Security Cheat Sheet](https://github.com/OWASP/CheatSheetSer
 | Dedicated permission regression workflow | Yes. Decisions have a direction, and tests are compared as well as policies |
 | Local first | Yes. No account and no network use by the tool |
 | Deterministic | Only as far as your policy is. grantdiff adds no randomness, and a results hash lets you check |
-| Independent of frameworks | Partly. Any policy callable from Python, or written in Rego. Nothing else yet |
+| Independent of frameworks | Partly. Any policy callable from Python, or written in Rego. [Recipes](frameworks.md) cover six frameworks and TypeScript |
 | Evidence-based gates | Yes, for the cases given. Hashes are not signatures |
 | Quick to add | The sample takes minutes. We have no measurements from outside teams |
 
